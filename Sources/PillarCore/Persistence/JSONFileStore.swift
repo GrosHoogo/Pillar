@@ -19,9 +19,13 @@ public struct JSONFileStore<Value: Codable & Sendable>: Sendable {
     }
 
     public func save(_ value: Value) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        // `.completeFileProtection` is an iOS data-protection class; on macOS 27 it makes atomic writes fail with
+        // EPERM, which would silently lose clipboard and timer history. Restrict access with POSIX modes instead.
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
+                                                attributes: [.posixPermissions: 0o700])
         let data = try JSONEncoder.pillar.encode(value)
-        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        try data.write(to: url, options: .atomic)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
 
     public func delete() { try? FileManager.default.removeItem(at: url) }

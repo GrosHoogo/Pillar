@@ -10,6 +10,8 @@ final class JSONFileStoreTests: XCTestCase {
                              seconds: 60, completed: true)
         try store.save([s])
         XCTAssertEqual(store.load(), [s])
+        let mode = try FileManager.default.attributesOfItem(atPath: dir.appendingPathComponent("h.json").path)[.posixPermissions] as? Int
+        XCTAssertEqual(mode, 0o600, "history files must be readable by the owner only")
         store.delete()
         XCTAssertNil(store.load())
     }
