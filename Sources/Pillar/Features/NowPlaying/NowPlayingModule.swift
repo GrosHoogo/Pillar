@@ -47,8 +47,10 @@ final class NowPlayingModule: NSObject, PillarModule {
         }
         let previousKey = store.track.map { $0.trackID ?? $0.title }
         let changed = previousKey != (track.trackID ?? track.title)
+        // Pressing play (or resuming after a pause) also pops the small player, like a track change.
+        let resumed = track.isPlaying && store.track?.isPlaying != true
         store.update(track: track)
-        if track.isPlaying && changed { context.presentMedia() }
+        if track.isPlaying && (changed || resumed) { context.presentMedia() }
         context.activities.upsert(Activity(
             id: Self.activityID, title: track.title, subtitle: track.artist.isEmpty ? nil : track.artist,
             iconSystemName: track.isPlaying ? "music.note" : "pause.fill",
