@@ -32,7 +32,6 @@
 "Claude" = "Claude";
 "Clear" = "Effacer";
 "Clear Clipboard History" = "Effacer l’historique du presse-papiers";
-"Click the island to open the dashboard." = "Cliquez sur l’île pour ouvrir le tableau de bord.";
 "Clipboard" = "Presse-papiers";
 "Clipboard History" = "Historique du presse-papiers";
 "Clipboard history" = "Historique du presse-papiers";
@@ -55,7 +54,6 @@
 "Developer API failed" = "Échec de l’API développeur";
 "Developer API unavailable" = "API développeur indisponible";
 "Display" = "Écran";
-"Double-click the island to open the dashboard." = "Double-cliquez sur l’île pour ouvrir le tableau de bord.";
 "Download Alerts" = "Alertes de téléchargement";
 "Download complete" = "Téléchargement terminé";
 "Downloading…" = "Téléchargement…";
@@ -79,7 +77,6 @@
 "High" = "Élevée";
 "Home" = "Accueil";
 "Horizontal Offset" = "Décalage horizontal";
-"Hover to Open" = "Ouvrir au survol";
 "Image" = "Image";
 "Island Shape" = "Forme de l’île";
 "Island Size" = "Taille de l’île";
@@ -129,7 +126,6 @@
 "Pillar — Everything, in one little space." = "Pillar — Tout, dans un tout petit espace.";
 "Pin" = "Épingler";
 "Play" = "Lecture";
-"Play a song in Spotify or Apple Music, then hover the island." = "Lancez un morceau dans Spotify ou Apple Music, puis survolez l’île.";
 "Port %lld may be in use" = "Le port %lld est peut-être déjà utilisé";
 "Press return to copy the result" = "Appuyez sur Entrée pour copier le résultat";
 "Press ⌃⌥K anywhere for the command palette." = "Appuyez sur ⌃⌥K n’importe où pour la palette de commandes.";
@@ -155,7 +151,6 @@
 "Shows charging, low-battery and fully-charged alerts. Requires a Mac with a battery." = "Affiche les alertes de charge, de batterie faible et de charge complète. Nécessite un Mac avec batterie.";
 "Shows volume, mute and output-device changes." = "Affiche les changements de volume, de sourdine et de sortie audio.";
 "Shows when a download starts and finishes in your Downloads folder. macOS will ask for access to Downloads. Off by default." = "Indique quand un téléchargement commence et se termine dans votre dossier Téléchargements. macOS demandera l’accès à Téléchargements. Désactivé par défaut.";
-"Single Click to Open" = "Ouvrir d’un clic";
 "Skip" = "Passer";
 "Smart action" = "Action intelligente";
 "Start %lld minute timer" = "Lancer un minuteur de %lld minutes";
@@ -219,3 +214,5 @@
 "Asks for Accessibility" = "Demande Accessibilité";
 "Asks for access to Downloads" = "Demande l’accès à Téléchargements";
 "Uses a token stored in your Keychain" = "Utilise un jeton stocké dans votre Trousseau";
+"Move your pointer over the island to open the dashboard." = "Passez le pointeur sur l’île pour ouvrir le tableau de bord.";
+"Play a song in Spotify or Apple Music to see it on the island." = "Lancez un morceau dans Spotify ou Apple Music pour le voir sur l’île.";

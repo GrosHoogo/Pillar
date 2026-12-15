@@ -46,11 +46,6 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// How the big island is opened with the pointer.
-public enum ExpandTrigger: String, Codable, CaseIterable, Sendable {
-    case doubleClick, click
-}
-
 /// How far a two-finger swipe must travel before it counts.
 public enum GestureSensitivity: String, Codable, CaseIterable, Sendable {
     case low, medium, high
@@ -76,8 +71,6 @@ extension CaseIterable where Self: Equatable {
 
 /// User preferences. Decoding is tolerant so older/newer files never crash the app.
 public struct PillarSettings: Codable, Equatable, Sendable {
-    /// Off by default: the big island opens on double-click so it never pops up by accident.
-    public var hoverToExpand = false
     /// Seconds the pointer must be away before the island collapses.
     public var autoCollapseDelay: Double = 0.6
     public var display: DisplayPreference = .automatic
@@ -92,7 +85,6 @@ public struct PillarSettings: Codable, Equatable, Sendable {
     public var islandStyle: IslandStyle = .automatic
     public var theme: IslandTheme = .midnight
     public var language: AppLanguage = .system
-    public var expandTrigger: ExpandTrigger = .doubleClick
     /// Two-finger horizontal swipe over the open island switches tab.
     public var swipeBetweenTabs = true
     /// Two-finger vertical swipe over the island opens (down) or closes (up) it. Off by default.
@@ -104,14 +96,13 @@ public struct PillarSettings: Codable, Equatable, Sendable {
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case hoverToExpand, autoCollapseDelay, display, sizeScale, horizontalOffset, onboardingCompleted, moduleOverrides, showLyrics, weatherEnabled
-        case islandStyle, theme, language, expandTrigger, swipeBetweenTabs, swipeToOpen, gestureSensitivity
+        case autoCollapseDelay, display, sizeScale, horizontalOffset, onboardingCompleted, moduleOverrides, showLyrics, weatherEnabled
+        case islandStyle, theme, language, swipeBetweenTabs, swipeToOpen, gestureSensitivity
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = PillarSettings()
-        hoverToExpand = try c.decodeIfPresent(Bool.self, forKey: .hoverToExpand) ?? d.hoverToExpand
         autoCollapseDelay = try c.decodeIfPresent(Double.self, forKey: .autoCollapseDelay) ?? d.autoCollapseDelay
         display = try c.decodeIfPresent(DisplayPreference.self, forKey: .display) ?? d.display
         sizeScale = try c.decodeIfPresent(Double.self, forKey: .sizeScale) ?? d.sizeScale
@@ -123,7 +114,6 @@ public struct PillarSettings: Codable, Equatable, Sendable {
         islandStyle = (try? c.decodeIfPresent(IslandStyle.self, forKey: .islandStyle)) ?? d.islandStyle
         theme = (try? c.decodeIfPresent(IslandTheme.self, forKey: .theme)) ?? d.theme
         language = (try? c.decodeIfPresent(AppLanguage.self, forKey: .language)) ?? d.language
-        expandTrigger = (try? c.decodeIfPresent(ExpandTrigger.self, forKey: .expandTrigger)) ?? d.expandTrigger
         swipeBetweenTabs = try c.decodeIfPresent(Bool.self, forKey: .swipeBetweenTabs) ?? d.swipeBetweenTabs
         swipeToOpen = try c.decodeIfPresent(Bool.self, forKey: .swipeToOpen) ?? d.swipeToOpen
         gestureSensitivity = (try? c.decodeIfPresent(GestureSensitivity.self, forKey: .gestureSensitivity)) ?? d.gestureSensitivity

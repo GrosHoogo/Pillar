@@ -32,7 +32,6 @@
 "Claude" = "Claude";
 "Clear" = "Clear";
 "Clear Clipboard History" = "Clear Clipboard History";
-"Click the island to open the dashboard." = "Click the island to open the dashboard.";
 "Clipboard" = "Clipboard";
 "Clipboard History" = "Clipboard History";
 "Clipboard history" = "Clipboard history";
@@ -55,7 +54,6 @@
 "Developer API failed" = "Developer API failed";
 "Developer API unavailable" = "Developer API unavailable";
 "Display" = "Display";
-"Double-click the island to open the dashboard." = "Double-click the island to open the dashboard.";
 "Download Alerts" = "Download Alerts";
 "Download complete" = "Download complete";
 "Downloading…" = "Downloading…";
@@ -79,7 +77,6 @@
 "High" = "High";
 "Home" = "Home";
 "Horizontal Offset" = "Horizontal Offset";
-"Hover to Open" = "Hover to Open";
 "Image" = "Image";
 "Island Shape" = "Island Shape";
 "Island Size" = "Island Size";
@@ -129,7 +126,6 @@
 "Pillar — Everything, in one little space." = "Pillar — Everything, in one little space.";
 "Pin" = "Pin";
 "Play" = "Play";
-"Play a song in Spotify or Apple Music, then hover the island." = "Play a song in Spotify or Apple Music, then hover the island.";
 "Port %lld may be in use" = "Port %lld may be in use";
 "Press return to copy the result" = "Press return to copy the result";
 "Press ⌃⌥K anywhere for the command palette." = "Press ⌃⌥K anywhere for the command palette.";
@@ -155,7 +151,6 @@
 "Shows charging, low-battery and fully-charged alerts. Requires a Mac with a battery." = "Shows charging, low-battery and fully-charged alerts. Requires a Mac with a battery.";
 "Shows volume, mute and output-device changes." = "Shows volume, mute and output-device changes.";
 "Shows when a download starts and finishes in your Downloads folder. macOS will ask for access to Downloads. Off by default." = "Shows when a download starts and finishes in your Downloads folder. macOS will ask for access to Downloads. Off by default.";
-"Single Click to Open" = "Single Click to Open";
 "Skip" = "Skip";
 "Smart action" = "Smart action";
 "Start %lld minute timer" = "Start %lld minute timer";
@@ -219,3 +214,5 @@
 "Asks for Accessibility" = "Asks for Accessibility";
 "Asks for access to Downloads" = "Asks for access to Downloads";
 "Uses a token stored in your Keychain" = "Uses a token stored in your Keychain";
+"Move your pointer over the island to open the dashboard." = "Move your pointer over the island to open the dashboard.";
+"Play a song in Spotify or Apple Music to see it on the island." = "Play a song in Spotify or Apple Music to see it on the island.";

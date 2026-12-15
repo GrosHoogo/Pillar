@@ -65,7 +65,7 @@ final class IslandViewModel {
         self.clipboard = clipboard
         self.activities = activities
         self.settingsStore = settingsStore
-        machine = IslandStateMachine(hoverExpands: settingsStore.settings.hoverToExpand)
+        machine = IslandStateMachine(hoverExpands: true)
         let size = IslandGeometry.size(for: .idle, notch: nil, scale: settingsStore.settings.sizeScale, style: .notch)
         contentSize = size
         windowSize = size
@@ -109,7 +109,6 @@ final class IslandViewModel {
     func settingsChanged() {
         languageCode = settingsStore.settings.language.resolvedCode()
         L10n.setLanguage(languageCode)
-        machine.hoverExpands = settingsStore.settings.hoverToExpand
         nowPlaying.refreshLyricsSetting()
         syncState()
         applyLayout(animated: false)
@@ -187,17 +186,6 @@ final class IslandViewModel {
     func toggleExpanded() { send(.toggleExpanded) }
     func collapse() { if !keepOpen { send(.collapse) } }
     func forceCollapse() { keepOpen = false; send(.collapse) }
-    /// Primary click on the island: opens the big island on a double-click (or a single click, if chosen).
-    func handleClick(count: Int) {
-        switch settingsStore.settings.expandTrigger {
-        case .doubleClick:
-            if count == 2 { expandIfNeeded() }
-        case .click:
-            // Not on the media card: its buttons would otherwise also open the dashboard.
-            if count == 1, mode != .media, mode != .expanded { expandIfNeeded() }
-        }
-    }
-
     // MARK: Onboarding
 
     private(set) var onboardingActive = false

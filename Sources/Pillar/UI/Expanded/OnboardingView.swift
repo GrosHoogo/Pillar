@@ -133,11 +133,10 @@ struct OnboardingView: View {
         VStack(spacing: 16) {
             Text("You're all set").font(.system(size: 24, weight: .bold))
             VStack(alignment: .leading, spacing: 12) {
-                tip("cursorarrow.click.2", store.settings.expandTrigger == .click
-                    ? "Click the island to open the dashboard." : "Double-click the island to open the dashboard.")
+                tip("cursorarrow.motionlines", "Move your pointer over the island to open the dashboard.")
                 tip("square.grid.2x2", "Press ⌃⌥K anywhere for the command palette.")
                 tip("hand.draw", "Swipe with two fingers to move between tabs.")
-                tip("music.note", "Play a song in Spotify or Apple Music, then hover the island.")
+                tip("music.note", "Play a song in Spotify or Apple Music to see it on the island.")
                 tip("gearshape", "Open Settings from the menu bar icon at any time.")
             }
             .frame(maxWidth: 480, alignment: .leading)

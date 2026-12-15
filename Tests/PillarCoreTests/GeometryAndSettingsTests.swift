@@ -41,16 +41,16 @@ final class SettingsStoreTests: XCTestCase {
     func testPersistsAcrossInstances() {
         let d = makeDefaults()
         let a = SettingsStore(defaults: d)
-        a.update { $0.hoverToExpand = true; $0.display = .specific(42); $0.sizeScale = 1.2 }
+        a.update { $0.showLyrics = true; $0.display = .specific(42); $0.sizeScale = 1.2 }
         let b = SettingsStore(defaults: d)
-        XCTAssertEqual(b.settings.hoverToExpand, true)
+        XCTAssertEqual(b.settings.showLyrics, true)
         XCTAssertEqual(b.settings.display, .specific(42))
         XCTAssertEqual(b.settings.sizeScale, 1.2)
     }
 
     func testResetRestoresDefaults() {
         let s = SettingsStore(defaults: makeDefaults())
-        s.update { $0.hoverToExpand = true }
+        s.update { $0.showLyrics = true }
         s.reset()
         XCTAssertEqual(s.settings, PillarSettings())
     }
@@ -58,15 +58,15 @@ final class SettingsStoreTests: XCTestCase {
     func testDecodingIsTolerantOfMissingKeys() throws {
         let s = try JSONDecoder().decode(PillarSettings.self, from: Data("{\"sizeScale\":1.3}".utf8))
         XCTAssertEqual(s.sizeScale, 1.3)
-        XCTAssertFalse(s.hoverToExpand)
+        XCTAssertFalse(s.showLyrics)
     }
 
     func testOnChangeOnlyFiresForRealChanges() {
         let s = SettingsStore(defaults: makeDefaults())
         var n = 0
         s.onChange = { _ in n += 1 }
-        s.update { $0.hoverToExpand = false }
-        s.update { $0.hoverToExpand = true }
+        s.update { $0.showLyrics = false }
+        s.update { $0.showLyrics = true }
         XCTAssertEqual(n, 1)
     }
 }

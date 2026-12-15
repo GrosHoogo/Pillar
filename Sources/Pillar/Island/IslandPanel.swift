@@ -35,8 +35,6 @@ final class IslandPanel: NSPanel {
 /// Hosting view that reports pointer enter/exit even while the app is inactive.
 final class IslandHostingView<Content: View>: NSHostingView<Content> {
     var onHoverChanged: ((Bool) -> Void)?
-    /// Reports every primary click with its click count.
-    var onClick: ((Int) -> Void)?
     /// Called for each recognized two-finger swipe.
     var onSwipe: ((SwipeRecognizer.Direction) -> Void)?
     /// Provides the current travel threshold; `nil` disables swipe recognition.
@@ -62,11 +60,6 @@ final class IslandHostingView<Content: View>: NSHostingView<Content> {
 
     override func mouseEntered(with event: NSEvent) { onHoverChanged?(true) }
     override func mouseExited(with event: NSEvent) { onHoverChanged?(false) }
-    override func mouseDown(with event: NSEvent) {
-        onClick?(event.clickCount)
-        super.mouseDown(with: event)
-    }
-
     /// Observes trackpad swipes without consuming them, so SwiftUI scroll views keep working.
     override func scrollWheel(with event: NSEvent) {
         defer { super.scrollWheel(with: event) }

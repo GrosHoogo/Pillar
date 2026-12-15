@@ -45,12 +45,6 @@ struct SettingsTab: View {
             VStack(alignment: .leading, spacing: 14) {
                 section("Quick Settings")
                 grid {
-                    tile("Hover to Open", "cursorarrow.motionlines", .blue, store.settings.hoverToExpand) {
-                        store.update { $0.hoverToExpand.toggle() }
-                    }
-                    tile("Single Click to Open", "hand.tap.fill", .mint, store.settings.expandTrigger == .click) {
-                        store.update { $0.expandTrigger = $0.expandTrigger == .click ? .doubleClick : .click }
-                    }
                     tile("Swipe Between Tabs", "arrow.left.arrow.right", .indigo, store.settings.swipeBetweenTabs) {
                         store.update { $0.swipeBetweenTabs.toggle() }
                     }

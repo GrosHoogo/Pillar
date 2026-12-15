@@ -42,7 +42,7 @@ final class InterfaceOptionsTests: XCTestCase {
     func testNewSettingsRoundTripAndTolerateJunk() throws {
         var s = PillarSettings()
         s.islandStyle = .pill; s.theme = .ocean; s.language = .french
-        s.expandTrigger = .click; s.swipeToOpen = true; s.gestureSensitivity = .high
+        s.swipeToOpen = true; s.gestureSensitivity = .high
         let back = try JSONDecoder().decode(PillarSettings.self, from: JSONEncoder().encode(s))
         XCTAssertEqual(back, s)
 
