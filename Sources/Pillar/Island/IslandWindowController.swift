@@ -31,6 +31,9 @@ final class IslandWindowController {
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak viewModel] _ in
             Task { @MainActor in viewModel?.collapse() }
         }
+        // Tracking-area exit events can arrive late for a non-activating panel, so while the island is
+        // open the pointer position is also checked on every mouse move (no permission needed).
+        viewModel.setPointerTracking = { [weak self] on in self?.setPointerTracking(on) }
         viewModel.setKeyboardInput = { [weak panel] on in
             guard let panel else { return }
             panel.allowsKeyboardInput = on
@@ -42,9 +45,27 @@ final class IslandWindowController {
 
     var panelContentView: NSView? { panel.contentView }
 
+    private var moveMonitor: Any?
+
+    private func setPointerTracking(_ on: Bool) {
+        if on, moveMonitor == nil {
+            moveMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    let inside = self.panel.frame.insetBy(dx: -1, dy: -1).contains(NSEvent.mouseLocation)
+                    self.viewModel.pointerChanged(inside: inside)
+                }
+            }
+        } else if !on, let monitor = moveMonitor {
+            NSEvent.removeMonitor(monitor)
+            moveMonitor = nil
+        }
+    }
+
     /// Removes event monitors and hides the panel. Call before releasing the controller.
     func tearDown() {
         if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
+        setPointerTracking(false)
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
         clickMonitor = nil
         screenObserver = nil

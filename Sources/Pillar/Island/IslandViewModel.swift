@@ -50,13 +50,16 @@ final class IslandViewModel {
     private(set) var windowSize: CGSize
 
     @ObservationIgnored var onWindowSizeChanged: (() -> Void)?
+    @ObservationIgnored private var pointerInside = false
+    /// Turns the global mouse-moved monitor on while the island is open (see the window controller).
+    @ObservationIgnored var setPointerTracking: (Bool) -> Void = { _ in }
     @ObservationIgnored private var collapseTask: Task<Void, Never>?
     @ObservationIgnored private var shrinkTask: Task<Void, Never>?
     @ObservationIgnored private var transitionTask: Task<Void, Never>?
     @ObservationIgnored private var noticeTask: Task<Void, Never>?
     @ObservationIgnored private var mediaTask: Task<Void, Never>?
 
-    static let transitionDuration: Duration = .milliseconds(450)
+    static let transitionDuration: Duration = .milliseconds(320)
 
     init(activities: ActivityManager, settingsStore: SettingsStore, nowPlaying: NowPlayingStore,
          timers: TimerEngine, clipboard: ClipboardStore) {
@@ -117,6 +120,9 @@ final class IslandViewModel {
     // MARK: Input
 
     func pointerChanged(inside: Bool) {
+        // Both the tracking area and the global mouse monitor report here; ignore repeats.
+        guard inside != pointerInside else { return }
+        pointerInside = inside
         collapseTask?.cancel()
         if inside {
             send(.hoverChanged(true))
@@ -280,6 +286,7 @@ final class IslandViewModel {
         } else {
             system.stop()
         }
+        setPointerTracking(mode != .idle)
         applyLayout(animated: true)
         guard machine.state.isTransitioning else { return }
         transitionTask?.cancel()
@@ -302,7 +309,8 @@ final class IslandViewModel {
                                 height: max(windowSize.height, target.height))
             onWindowSizeChanged?()
         }
-        if animated { withAnimation(Motion.island) { contentSize = target } } else { contentSize = target }
+        let collapsing = target.width < contentSize.width || target.height < contentSize.height
+        if animated { withAnimation(collapsing ? Motion.collapse : Motion.island) { contentSize = target } } else { contentSize = target }
 
         if windowSize != target {
             shrinkTask = Task { [weak self] in
@@ -321,6 +329,12 @@ enum Motion {
         NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
             ? .easeInOut(duration: 0.15)
             : .spring(response: 0.42, dampingFraction: 0.78)
+    }
+    /// Closing is quicker than opening so the island gets out of the way promptly.
+    static var collapse: Animation {
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            ? .easeInOut(duration: 0.1)
+            : .spring(response: 0.26, dampingFraction: 0.9)
     }
     static var content: Animation {
         NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? .easeInOut(duration: 0.1) : .smooth(duration: 0.25)

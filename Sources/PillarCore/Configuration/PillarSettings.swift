@@ -72,7 +72,7 @@ extension CaseIterable where Self: Equatable {
 /// User preferences. Decoding is tolerant so older/newer files never crash the app.
 public struct PillarSettings: Codable, Equatable, Sendable {
     /// Seconds the pointer must be away before the island collapses.
-    public var autoCollapseDelay: Double = 0.6
+    public var autoCollapseDelay: Double = 0.2
     public var display: DisplayPreference = .automatic
     /// Multiplier applied to island sizes (clamped by `IslandGeometry`).
     public var sizeScale: Double = 1.0
@@ -96,7 +96,8 @@ public struct PillarSettings: Codable, Equatable, Sendable {
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case autoCollapseDelay, display, sizeScale, horizontalOffset, onboardingCompleted, moduleOverrides, showLyrics, weatherEnabled
+        // New key: the old default (0.6 s) felt slow, so earlier saved values are ignored.
+        case autoCollapseDelay = "collapseDelayV2", display, sizeScale, horizontalOffset, onboardingCompleted, moduleOverrides, showLyrics, weatherEnabled
         case islandStyle, theme, language, swipeBetweenTabs, swipeToOpen, gestureSensitivity
     }
 
