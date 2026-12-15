@@ -93,6 +93,25 @@ def make_banner():
     canvas.convert("RGB").save(os.path.join(OUT, "banner.png"), optimize=True)
 
 
+# ---------------------------------------------------------------- GitHub social preview (1280x640)
+def make_social():
+    w, h = 2560, 1280
+    canvas = gradient(w, h, (20, 16, 54), (9, 8, 24))
+    canvas = glow(canvas, (300, 1150), 700, (255, 94, 120), 120)
+    canvas = glow(canvas, (1900, 1250), 800, (94, 92, 230), 140)
+    canvas = glow(canvas, (2500, 100), 600, (255, 164, 76), 90)
+    logo = Image.open(os.path.join(REPO, "Resources/Brand/logo.png")).convert("RGBA").resize((200, 200), Image.LANCZOS)
+    paste_with_shadow(canvas, rounded(logo, 46), (140, 150), blur=26, offset=14, opacity=0.5)
+    d = ImageDraw.Draw(canvas)
+    d.text((140, 390), "Pillar", font=font(220, "Bold"), fill=(255, 255, 255, 255))
+    d.text((148, 650), "Your Mac's notch,", font=font(84, "Semibold"), fill=(235, 232, 250, 255))
+    d.text((148, 750), "finally useful.", font=font(84, "Semibold"), fill=(235, 232, 250, 255))
+    d.text((148, 930), "Native  \u00b7  Private  \u00b7  Open source", font=font(44, "Medium"), fill=(150, 146, 190, 255))
+    island = rounded(fit(scene("music"), 1240), 36)
+    paste_with_shadow(canvas, island, (1180, 330), blur=60, offset=34, opacity=0.65)
+    canvas.convert("RGB").resize((1280, 640), Image.LANCZOS).save(os.path.join(OUT, "social-preview.png"), optimize=True)
+
+
 # ---------------------------------------------------------------- stills
 def make_stills():
     for name in ("home", "music", "clipboard"):
@@ -158,6 +177,7 @@ def make_gif():
 
 
 make_banner()
+make_social()
 make_stills()
 make_gif()
 for f in sorted(os.listdir(OUT)):
