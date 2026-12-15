@@ -72,16 +72,21 @@ final class ClipboardModule: NSObject, PillarModule, MenuContributing {
 
     /// On-device OCR (Apple Vision) so screenshots can be found by the text they contain.
     private func recognizeText(in png: Data, for id: UUID) {
-        Task.detached(priority: .utility) { [weak self] in
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = true
-            try? VNImageRequestHandler(data: png).perform([request])
-            let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-            let text = lines.joined(separator: "\n")
+        Task { [weak self] in
+            // The Vision work runs off the main actor; only the plain string comes back.
+            let text = await Task.detached(priority: .utility) { Self.recognizedText(in: png) }.value
             guard !text.isEmpty else { return }
-            await MainActor.run { self?.store.setRecognizedText(id: id, text) }
+            self?.store.setRecognizedText(id: id, text)
         }
+    }
+
+    nonisolated private static func recognizedText(in png: Data) -> String {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = true
+        try? VNImageRequestHandler(data: png).perform([request])
+        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        return lines.joined(separator: "\n")
     }
 
     private static func pngData(_ image: NSImage, maxDimension: CGFloat) -> Data? {
