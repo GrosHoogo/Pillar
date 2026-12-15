@@ -193,7 +193,7 @@ struct ClaudeUsageCard: View {
         case .keychainDenied: "Keychain access was declined."
         case .loginExpired: "Claude login expired: open Claude Code once."
         case .tokenRejected: "Token refused. Check it in Settings."
-        case .rateLimited: "Anthropic asked Pillar to slow down. It retries automatically."
+        case .rateLimited: "Rate limited by Anthropic. Retrying soon."
         case .unavailable: "Limits unavailable right now."
         }
     }

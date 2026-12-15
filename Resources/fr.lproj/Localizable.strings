@@ -214,7 +214,7 @@
 "Sign in to Claude Code first." = "Connectez-vous d’abord à Claude Code.";
 "Keychain access was declined." = "L’accès au Trousseau a été refusé.";
 "Claude login expired: open Claude Code once." = "Connexion Claude expirée : ouvrez Claude Code une fois.";
-"Anthropic asked Pillar to slow down. It retries automatically." = "Anthropic demande à Pillar de ralentir. Nouvel essai automatique.";
+"Rate limited by Anthropic. Retrying soon." = "Limite atteinte chez Anthropic. Nouvel essai bientôt.";
 "Limits unavailable right now." = "Limites indisponibles pour le moment.";
 "Live Claude Limits" = "Limites Claude en direct";
 "Claude token saved" = "Jeton Claude enregistré";
