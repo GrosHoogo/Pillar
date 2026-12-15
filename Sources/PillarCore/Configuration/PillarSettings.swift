@@ -82,6 +82,8 @@ public struct PillarSettings: Codable, Equatable, Sendable {
     public var showLyrics = false
     /// Weather card: uses your approximate location and open-meteo.com. Off by default.
     public var weatherEnabled = false
+    /// Show the real Claude usage limits. Reads Claude Code's login from the Keychain and asks api.anthropic.com. Off by default.
+    public var claudeLiveLimits = false
     public var islandStyle: IslandStyle = .automatic
     public var theme: IslandTheme = .midnight
     public var language: AppLanguage = .system
@@ -97,7 +99,7 @@ public struct PillarSettings: Codable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         // New key: the old default (0.6 s) felt slow, so earlier saved values are ignored.
-        case autoCollapseDelay = "collapseDelayV2", display, sizeScale, horizontalOffset, onboardingCompleted, moduleOverrides, showLyrics, weatherEnabled
+        case autoCollapseDelay = "collapseDelayV2", display, sizeScale, horizontalOffset, onboardingCompleted, moduleOverrides, showLyrics, weatherEnabled, claudeLiveLimits
         case islandStyle, theme, language, swipeBetweenTabs, swipeToOpen, gestureSensitivity
     }
 
@@ -111,6 +113,7 @@ public struct PillarSettings: Codable, Equatable, Sendable {
         onboardingCompleted = try c.decodeIfPresent(Bool.self, forKey: .onboardingCompleted) ?? d.onboardingCompleted
         showLyrics = try c.decodeIfPresent(Bool.self, forKey: .showLyrics) ?? d.showLyrics
         weatherEnabled = try c.decodeIfPresent(Bool.self, forKey: .weatherEnabled) ?? d.weatherEnabled
+        claudeLiveLimits = try c.decodeIfPresent(Bool.self, forKey: .claudeLiveLimits) ?? d.claudeLiveLimits
         moduleOverrides = try c.decodeIfPresent([String: Bool].self, forKey: .moduleOverrides) ?? d.moduleOverrides
         islandStyle = (try? c.decodeIfPresent(IslandStyle.self, forKey: .islandStyle)) ?? d.islandStyle
         theme = (try? c.decodeIfPresent(IslandTheme.self, forKey: .theme)) ?? d.theme

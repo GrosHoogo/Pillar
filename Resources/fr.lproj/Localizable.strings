@@ -203,3 +203,17 @@
 "Uses a token stored in your Keychain" = "Utilise un jeton stocké dans votre Trousseau";
 "Move your pointer over the island to open the dashboard." = "Passez le pointeur sur l’île pour ouvrir le tableau de bord.";
 "Play a song in Spotify or Apple Music to see it on the island." = "Lancez un morceau dans Spotify ou Apple Music pour le voir sur l’île.";
+"5 h" = "5 h";
+"Week" = "Semaine";
+"Opus" = "Opus";
+"Resets" = "Remise à zéro";
+"Resets in" = "Remise à zéro dans";
+"Resetting…" = "Remise à zéro…";
+"Show real limits" = "Voir les vraies limites";
+"Retry" = "Réessayer";
+"Sign in to Claude Code first." = "Connectez-vous d’abord à Claude Code.";
+"Keychain access was declined." = "L’accès au Trousseau a été refusé.";
+"Claude login expired: open Claude Code once." = "Connexion Claude expirée : ouvrez Claude Code une fois.";
+"Rate limited, try again soon." = "Trop de requêtes, réessayez bientôt.";
+"Limits unavailable right now." = "Limites indisponibles pour le moment.";
+"Live Claude Limits" = "Limites Claude en direct";

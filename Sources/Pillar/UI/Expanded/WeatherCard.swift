@@ -100,6 +100,51 @@ struct ClaudeUsageCard: View {
 
     @ViewBuilder
     private func loaded(_ s: UsageSummary) -> some View {
+        switch loader.limits {
+        case .loaded(let limits):
+            limitsBlock(limits)
+        default:
+            localBlock(s)
+            connectRow
+        }
+        Spacer(minLength: 0)
+        HStack(spacing: 14) {
+            stat("Today", s.today.total)
+            stat("7 days", s.last7Days.total)
+            Spacer(minLength: 0)
+            bars(s)
+        }
+    }
+
+    /// Real, provider-reported windows.
+    private func limitsBlock(_ l: ClaudeLimits) -> some View {
+        TimelineView(.periodic(from: .now, by: 30)) { ctx in
+            VStack(alignment: .leading, spacing: 7) {
+                if let w = l.fiveHour { windowRow("5 h", w, now: ctx.date, long: false) }
+                if let w = l.weekly { windowRow("Week", w, now: ctx.date, long: true) }
+                if let w = l.weeklyOpus, w.utilization > 0 { windowRow("Opus", w, now: ctx.date, long: true) }
+            }
+        }
+    }
+
+    private func windowRow(_ name: LocalizedStringKey, _ w: LimitWindow, now: Date, long: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(name).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.7))
+                Text("\(Int(w.utilization.rounded()))%").font(.system(size: 17, weight: .semibold).monospacedDigit())
+                Spacer(minLength: 0)
+                if let reset = w.resetsAt {
+                    Text(Self.resetText(reset, now: now, long: long))
+                        .font(.system(size: 10)).foregroundStyle(.white.opacity(0.5))
+                }
+            }
+            ThinProgress(level: w.fraction, tint: w.fraction >= 0.9 ? .red : (w.fraction >= 0.7 ? .orange : nil))
+        }
+    }
+
+    /// Token counts reconstructed from local logs (an estimate; shown until live limits are connected).
+    @ViewBuilder
+    private func localBlock(_ s: UsageSummary) -> some View {
         if let block = s.block {
             TimelineView(.periodic(from: .now, by: 30)) { ctx in
                 let left = max(block.end.timeIntervalSince(ctx.date), 0)
@@ -117,13 +162,47 @@ struct ClaudeUsageCard: View {
         } else {
             Text("No active 5 h window").font(.system(size: 12, weight: .semibold))
         }
-        Spacer(minLength: 0)
-        HStack(spacing: 14) {
-            stat("Today", s.today.total)
-            stat("7 days", s.last7Days.total)
-            Spacer(minLength: 0)
-            bars(s)
+    }
+
+    /// Opt-in prompt, or the reason live limits are not showing.
+    @ViewBuilder
+    private var connectRow: some View {
+        switch loader.limits {
+        case .off:
+            Button { loader.connectLive() } label: {
+                Label("Show real limits", systemImage: "link").font(.system(size: 10.5, weight: .semibold))
+                    .padding(.horizontal, 9).padding(.vertical, 4).glassCapsule()
+            }.buttonStyle(.plain)
+        case .loading:
+            ProgressView().controlSize(.mini)
+        case .problem(let f):
+            HStack(spacing: 6) {
+                Text(Self.message(for: f)).font(.system(size: 10)).foregroundStyle(.orange).lineLimit(2)
+                Button("Retry") { loader.reloadLimits(force: true) }
+                    .buttonStyle(.plain).font(.system(size: 10, weight: .semibold))
+            }
+        case .loaded:
+            EmptyView()
         }
+    }
+
+    private static func message(for f: ClaudeLimitsClient.Failure) -> LocalizedStringKey {
+        switch f {
+        case .notSignedIn: "Sign in to Claude Code first."
+        case .keychainDenied: "Keychain access was declined."
+        case .loginExpired: "Claude login expired: open Claude Code once."
+        case .rateLimited: "Rate limited, try again soon."
+        case .unavailable: "Limits unavailable right now."
+        }
+    }
+
+    private static func resetText(_ date: Date, now: Date, long: Bool) -> String {
+        let left = date.timeIntervalSince(now)
+        if left <= 0 { return L10n.tr("Resetting…") }
+        if long && left > 86_400 {
+            return L10n.tr("Resets") + " " + date.formatted(Date.FormatStyle(locale: L10n.locale).weekday(.abbreviated).hour().minute())
+        }
+        return L10n.tr("Resets in") + " " + duration(left)
     }
 
     private func stat(_ name: LocalizedStringKey, _ n: Int) -> some View {

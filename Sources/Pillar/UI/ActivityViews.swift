@@ -186,13 +186,15 @@ struct MediaBannerView: View {
 /// Slim progress bar: light fill on a dim track.
 struct ThinProgress: View {
     let level: Double
+    /// Overrides the theme accent (for example orange or red when a limit is nearly used up).
+    var tint: Color?
     @Environment(\.themePalette) private var palette
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(.white.opacity(0.22))
-                Capsule().fill(palette.accent.opacity(0.9)).frame(width: max(geo.size.width * level, 4))
+                Capsule().fill((tint ?? palette.accent).opacity(0.9)).frame(width: max(geo.size.width * level, 4))
             }
         }
         .frame(height: 4)

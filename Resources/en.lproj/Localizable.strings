@@ -203,3 +203,17 @@
 "Uses a token stored in your Keychain" = "Uses a token stored in your Keychain";
 "Move your pointer over the island to open the dashboard." = "Move your pointer over the island to open the dashboard.";
 "Play a song in Spotify or Apple Music to see it on the island." = "Play a song in Spotify or Apple Music to see it on the island.";
+"5 h" = "5 h";
+"Week" = "Week";
+"Opus" = "Opus";
+"Resets" = "Resets";
+"Resets in" = "Resets in";
+"Resetting…" = "Resetting…";
+"Show real limits" = "Show real limits";
+"Retry" = "Retry";
+"Sign in to Claude Code first." = "Sign in to Claude Code first.";
+"Keychain access was declined." = "Keychain access was declined.";
+"Claude login expired: open Claude Code once." = "Claude login expired: open Claude Code once.";
+"Rate limited, try again soon." = "Rate limited, try again soon.";
+"Limits unavailable right now." = "Limits unavailable right now.";
+"Live Claude Limits" = "Live Claude Limits";

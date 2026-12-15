@@ -6,6 +6,9 @@
 - Command palette (⌃⌥K) with fuzzy search, calculator, web search, apps, clipboard, custom commands.
 - AI usage (Claude Code local logs).
 
+### Claude
+- Optional live Claude limits (5 h and weekly percentages with reset times), opt-in, via Claude Code's Keychain login.
+
 ### Interface
 - First-launch onboarding inside the island, plus a “Welcome Tour…” menu item.
 - French translation with a runtime language switch (System / English / Français).

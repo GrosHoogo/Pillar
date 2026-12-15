@@ -137,6 +137,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         viewModel.startFocus = { [weak self] in self?.startFocus() }
         viewModel.weather.isEnabled = { [weak self] in self?.settings.settings.weatherEnabled == true }
         viewModel.weather.setEnabled = { [weak self] on in self?.settings.update { $0.weatherEnabled = on } }
+        viewModel.claudeUsage.liveEnabled = { [weak self] in self?.settings.settings.claudeLiveLimits == true }
+        viewModel.claudeUsage.setLiveEnabled = { [weak self] on in self?.settings.update { $0.claudeLiveLimits = on } }
         viewModel.openPalette = { [weak self] in self?.viewModel.collapse(); self?.palette.show() }
         viewModel.openSettings = { [weak self] in self?.showSettings() }
         if !palette.isHotKeyRegistered { log.warning("Could not register ⌃⌥K (already in use?)") }
@@ -182,6 +184,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             viewModel.settingsChanged()
             if let t = flag("--tab").flatMap(IslandTab.init(rawValue:)) { viewModel.tab = t }
+            #if DEBUG
+            if args.contains("--fake-limits") {
+                viewModel.claudeUsage.injectPreview(ClaudeLimits(
+                    fiveHour: LimitWindow(utilization: 37, resetsAt: Date().addingTimeInterval(2 * 3600 + 600)),
+                    weekly: LimitWindow(utilization: 74, resetsAt: Date().addingTimeInterval(3 * 86_400))))
+            }
+            #endif
             if args.contains("--fake-track") {
                 // Clearly fake sample track for layout checks (debug aid only).
                 viewModel.nowPlaying.update(track: NowPlayingTrack(source: .spotify, title: "Move Your Feet", artist: "Junior Senior",

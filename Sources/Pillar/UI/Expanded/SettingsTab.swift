@@ -57,6 +57,9 @@ struct SettingsTab: View {
                     tile("Synced Lyrics", "quote.bubble.fill", .red, store.settings.showLyrics) {
                         store.update { $0.showLyrics.toggle() }
                     }
+                    tile("Live Claude Limits", "sparkles", .orange, store.settings.claudeLiveLimits) {
+                        if store.settings.claudeLiveLimits { viewModel.claudeUsage.disconnectLive() } else { viewModel.claudeUsage.connectLive() }
+                    }
                 }
 
                 section("Modules")
