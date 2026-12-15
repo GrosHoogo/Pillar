@@ -30,6 +30,8 @@ final class IslandViewModel {
     let clipboard: ClipboardStore
     var clipboardEnabled: () -> Bool = { false }
     var enableClipboard: () -> Void = {}
+    /// Descriptors of every module, for the in-island Settings tab.
+    var modules: [ModuleDescriptor] = []
     var setKeyboardInput: (Bool) -> Void = { _ in }
     var clipboardShortcuts: (Bool) -> Void = { _ in }
     var clipboardQuery = ""

@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.viewModel.modulesChanged()
         }
         setUpPalette()
+        viewModel.modules = registry.modules.map(\.descriptor)
         viewModel.modulesChanged()
         menuBar = MenuBarController(delegate: self)
         log.info("Pillar launched")

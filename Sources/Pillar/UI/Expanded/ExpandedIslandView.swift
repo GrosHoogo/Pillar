@@ -2,7 +2,7 @@ import PillarCore
 import SwiftUI
 
 enum IslandTab: String, CaseIterable, Identifiable {
-    case home, music, activity, clipboard
+    case home, music, activity, clipboard, settings
     var id: String { rawValue }
     var symbol: String {
         switch self {
@@ -10,6 +10,7 @@ enum IslandTab: String, CaseIterable, Identifiable {
         case .music: "music.note"
         case .activity: "shippingbox.fill"
         case .clipboard: "doc.on.clipboard"
+        case .settings: "gearshape.fill"
         }
     }
     var title: LocalizedStringKey {
@@ -18,6 +19,7 @@ enum IslandTab: String, CaseIterable, Identifiable {
         case .music: "Music"
         case .activity: "Activity"
         case .clipboard: "Clipboard"
+        case .settings: "Settings"
         }
     }
 }
@@ -68,7 +70,6 @@ struct ExpandedIslandView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(tab.title))
                 }
-                plainButton("gearshape.fill", "Settings") { viewModel.openSettings() }
                 plainButton("square.grid.2x2", "Command palette") { viewModel.openPalette() }
             }
             .padding(3)
@@ -119,6 +120,7 @@ struct ExpandedIslandView: View {
         case .music: MusicTab(viewModel: viewModel)
         case .activity: ActivityTab(viewModel: viewModel)
         case .clipboard: ClipboardTab(viewModel: viewModel)
+        case .settings: SettingsTab(viewModel: viewModel)
         }
     }
 }

@@ -1,0 +1,151 @@
+import PillarCore
+import SwiftUI
+
+/// In-island settings: quick toggles, module switches and appearance controls.
+struct SettingsTab: View {
+    let viewModel: IslandViewModel
+
+    private var store: SettingsStore { viewModel.settingsStore }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                section("Quick Settings")
+                grid {
+                    tile("Hover to Open", "cursorarrow.motionlines", .blue, store.settings.hoverToExpand) {
+                        store.update { $0.hoverToExpand.toggle() }
+                    }
+                    tile("Keep Open", "pin.fill", .orange, viewModel.keepOpen) { viewModel.keepOpen.toggle() }
+                    tile("Weather", "cloud.sun.fill", .cyan, store.settings.weatherEnabled) {
+                        if store.settings.weatherEnabled { store.update { $0.weatherEnabled = false } } else { viewModel.weather.enable() }
+                    }
+                    tile("Synced Lyrics", "quote.bubble.fill", .red, store.settings.showLyrics) {
+                        store.update { $0.showLyrics.toggle() }
+                    }
+                }
+
+                section("Modules")
+                grid {
+                    ForEach(viewModel.modules, id: \.id) { module in
+                        let on = store.settings.moduleOverrides[module.id] ?? module.defaultEnabled
+                        tile(LocalizedStringKey(module.name), module.systemImage, Self.tint(module.id), on) {
+                            store.update { $0.moduleOverrides[module.id] = !on }
+                        }
+                    }
+                }
+
+                section("Appearance")
+                VStack(spacing: 0) {
+                    row("arrow.left.and.right", .blue, "Island Size") {
+                        stepper(value: Binding(get: { store.settings.sizeScale },
+                                               set: { v in store.update { $0.sizeScale = min(max(v, 0.7), 1.5) } }),
+                                step: 0.05, range: 0.7...1.5, format: { "\(Int(($0 * 100).rounded()))%" })
+                    }
+                    Divider().padding(.leading, 52).opacity(0.4)
+                    row("arrow.left.arrow.right", .purple, "Horizontal Offset") {
+                        stepper(value: Binding(get: { store.settings.horizontalOffset },
+                                               set: { v in store.update { $0.horizontalOffset = min(max(v, -300), 300) } }),
+                                step: 10, range: -300...300, format: { "\(Int($0)) pt" })
+                    }
+                    Divider().padding(.leading, 52).opacity(0.4)
+                    row("timer", .green, "Collapse Delay") {
+                        stepper(value: Binding(get: { store.settings.autoCollapseDelay },
+                                               set: { v in store.update { $0.autoCollapseDelay = min(max(v, 0), 3) } }),
+                                step: 0.1, range: 0...3, format: { String(format: "%.1f s", $0) })
+                    }
+                }
+                .glassCard(cornerRadius: 16)
+
+                Button { viewModel.openSettings() } label: {
+                    HStack {
+                        Label("More Settings…", systemImage: "slider.horizontal.3").font(.system(size: 13, weight: .semibold))
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
+                    }
+                    .padding(.horizontal, 14).frame(height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .glassCard(cornerRadius: 14)
+            }
+            .padding(.horizontal, 6)
+            .padding(.bottom, 4)
+        }
+        .scrollIndicators(.never)
+        .foregroundStyle(.white)
+    }
+
+    private func section(_ title: LocalizedStringKey) -> some View {
+        Text(title).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.55)).padding(.top, 2)
+    }
+
+    private func grid<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) { content() }
+    }
+
+    private func tile(_ title: LocalizedStringKey, _ symbol: String, _ color: Color, _ on: Bool,
+                      action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle().fill(on ? color : Color.white.opacity(0.12))
+                    Image(systemName: symbol).font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(on ? .white : .white.opacity(0.65))
+                }
+                .frame(width: 38, height: 38)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(.system(size: 14, weight: .semibold)).lineLimit(1)
+                    Text(on ? "On" : "Off").font(.system(size: 12)).foregroundStyle(.white.opacity(on ? 0.7 : 0.45))
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12).frame(height: 56)
+            .background(.white.opacity(on ? 0.12 : 0.07), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(Text(on ? "On" : "Off"))
+    }
+
+    private func row<Control: View>(_ symbol: String, _ color: Color, _ title: LocalizedStringKey,
+                                    @ViewBuilder control: () -> Control) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(color)
+                .frame(width: 32, height: 32).background(color.opacity(0.2), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            Text(title).font(.system(size: 14, weight: .medium))
+            Spacer()
+            control()
+        }
+        .padding(.horizontal, 12).frame(height: 50)
+    }
+
+    private func stepper(value: Binding<Double>, step: Double, range: ClosedRange<Double>,
+                         format: @escaping (Double) -> String) -> some View {
+        HStack(spacing: 10) {
+            stepButton("minus") { value.wrappedValue = max(value.wrappedValue - step, range.lowerBound) }
+            Text(format(value.wrappedValue)).font(.system(size: 13, weight: .medium).monospacedDigit())
+                .frame(minWidth: 56)
+            stepButton("plus") { value.wrappedValue = min(value.wrappedValue + step, range.upperBound) }
+        }
+    }
+
+    private func stepButton(_ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 11, weight: .bold)).frame(width: 28, height: 26)
+                .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private static func tint(_ id: String) -> Color {
+        switch id {
+        case "nowplaying": .red
+        case "battery": .green
+        case "volume", "volumekeys": .blue
+        case "clipboard": .indigo
+        case "timers": .orange
+        case "downloads": .teal
+        case "localapi": .gray
+        default: .purple
+        }
+    }
+}
