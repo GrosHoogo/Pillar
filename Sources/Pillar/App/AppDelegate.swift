@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var viewModel: IslandViewModel!
     private var windowController: IslandWindowController?
     private var menuBar: MenuBarController?
+    private var hud: HUDController!
     private(set) var registry: ModuleRegistry!
     private var palette: PaletteController!
     private let timers = TimerModule()
@@ -29,9 +30,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         viewModel = IslandViewModel(activities: activities, settingsStore: settings, nowPlaying: nowPlaying,
                                   timers: timers.engine, clipboard: clipboard.store)
         windowController = IslandWindowController(viewModel: viewModel)
+        hud = HUDController(settings: settings)
         registry = ModuleRegistry(context: ModuleContext(
             activities: activities,
-            presentNotice: { [weak self] in self?.viewModel.presentNotice($0) }))
+            presentNotice: { [weak self] notice in
+                // Level HUDs (volume, battery) float as glass; other notices use the island banner.
+                if notice.level != nil { self?.hud.show(notice) } else { self?.viewModel.presentNotice(notice) }
+            }))
         registerModules()
         registry.apply(overrides: settings.settings.moduleOverrides)
         settings.onChange = { [weak self] new in
