@@ -1,13 +1,13 @@
 # Changelog
 
-### Interface
-- First-launch onboarding inside the island, plus a “Welcome Tour…” menu item.
-- French translation with a runtime language switch (System / English / Français).
-- Six color themes and a floating pill island shape (Automatic / Notch / Pill).
-- Gestures: two-finger swipe between tabs, swipe to skip tracks on the media card, optional swipe-to-open, optional single-click open, and a sensitivity setting.
-
 ## Unreleased
 - Island engine: floating non-activating panel, notch/virtual island, state machine, activity manager.
 - Modules: Battery, Volume/Output HUD, Now Playing (Music/Spotify), Timers & Pomodoro, Clipboard, Downloads, Developer API.
 - Command palette (⌃⌥K) with fuzzy search, calculator, web search, apps, clipboard, custom commands.
 - AI usage (Claude Code local logs).
+
+### Interface
+- First-launch onboarding inside the island, plus a “Welcome Tour…” menu item.
+- French translation with a runtime language switch (System / English / Français).
+- Six color themes and a floating pill island shape (Automatic / Notch / Pill).
+- Gestures: two-finger swipe between tabs, swipe to skip tracks on the media card, optional swipe-to-open, optional single-click open, and a sensitivity setting.
