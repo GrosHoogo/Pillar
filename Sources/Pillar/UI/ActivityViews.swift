@@ -66,8 +66,8 @@ struct NoticeView: View {
         VStack(spacing: 0) {
             Spacer().frame(height: notch?.height ?? 32)
             HStack(spacing: 12) {
-                Image(systemName: notice.systemImage).font(.title3).foregroundStyle(.white)
-                    .frame(width: 26)
+                Image(systemName: notice.systemImage).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: 34, height: 34).glassCircle()
                 VStack(alignment: .leading, spacing: 4) {
                     Text(notice.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
                     if let level = notice.level {
@@ -96,12 +96,15 @@ struct GaugeBar: View {
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.18))
-                Capsule().fill(.white).frame(width: max(geo.size.width * level, 4))
+                Color.clear.glassCapsule(interactive: false)
+                Capsule()
+                    .fill(LinearGradient(colors: [.white, .white.opacity(0.8)], startPoint: .leading, endPoint: .trailing))
+                    .frame(width: max(geo.size.width * level, 8))
+                    .padding(2)
                     .animation(Motion.content, value: level)
             }
         }
-        .frame(height: 5)
+        .frame(height: 10)
         .accessibilityValue(Text(level, format: .percent.precision(.fractionLength(0))))
     }
 }
