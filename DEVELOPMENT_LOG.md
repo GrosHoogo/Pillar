@@ -19,3 +19,7 @@ Launched the app: process idles at 0.0% CPU, panel present at notch position.
 
 **Next:** Info.plist/app bundle + XcodeGen project, UI verification, Now Playing, Battery/Volume HUDs,
 notifications, then Milestone 4.
+
+## Session 2
+- Enforced macOS-only: `Package.swift` declares only macOS, `PlatformGuard.swift` errors on other OSes, `Info.plist` lists `MacOSX` as the sole supported platform.
+- Added `Resources/Info.plist` (LSUIElement, min macOS 14) and `Scripts/make-app.sh`; launched the bundled app, panel appears at the notch.
