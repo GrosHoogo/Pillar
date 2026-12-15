@@ -181,6 +181,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settings.update {
                 if let v = flag("--style").flatMap(IslandStyle.init(rawValue:)) { $0.islandStyle = v }
                 if let v = flag("--theme").flatMap(IslandTheme.init(rawValue:)) { $0.theme = v }
+                if let v = flag("--scale").flatMap(Double.init) { $0.sizeScale = v }
                 if let v = flag("--lang") { $0.language = v == "fr" ? .french : .english }
             }
             viewModel.settingsChanged()

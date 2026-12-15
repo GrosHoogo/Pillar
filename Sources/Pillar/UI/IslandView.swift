@@ -45,6 +45,7 @@ struct IslandView: View {
         let mode = viewModel.mode
         let palette = ThemePalette(viewModel.theme)
         let shape = silhouette(for: mode)
+        let s = viewModel.contentScale
         ZStack(alignment: .top) {
             shape
                 .fill(mode == .expanded
@@ -60,8 +61,12 @@ struct IslandView: View {
                 silhouette(for: mode).stroke(Color.white.opacity(0.10), lineWidth: 0.5)
             }
         }
-        .frame(width: viewModel.contentSize.width, height: viewModel.contentSize.height, alignment: .top)
+        // Lay everything out at the base size, then scale it: "Island Size" resizes the content too,
+        // instead of cropping it.
+        .frame(width: viewModel.contentSize.width / s, height: viewModel.contentSize.height / s, alignment: .top)
         .clipShape(shape)
+        .scaleEffect(s, anchor: .top)
+        .frame(width: viewModel.contentSize.width, height: viewModel.contentSize.height, alignment: .top)
         .contentShape(Rectangle())
         .animation(Motion.content, value: mode)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

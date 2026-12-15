@@ -80,8 +80,18 @@ final class IslandViewModel {
     /// Silhouette in use, after resolving "Automatic" against the current display.
     var style: IslandGeometry.ResolvedStyle { IslandGeometry.resolve(settingsStore.settings.islandStyle, notch: notch) }
     var isPill: Bool { style == .pill }
-    /// Notch used by the layouts: the hardware one, or the pill's own core.
-    var layoutNotch: CGSize? { isPill ? IslandGeometry.pillCore : notch }
+    /// Factor the whole island is scaled by (the "Island Size" setting). The idle island on a physical
+    /// notch always matches the hardware, so it is never scaled.
+    var contentScale: CGFloat {
+        if mode == .idle, !isPill, notch != nil { return 1 }
+        return min(max(scale, 0.7), 1.5)
+    }
+    /// Notch used by the layouts, expressed in unscaled layout points so that after scaling it still
+    /// matches the hardware (or the pill's own core).
+    var layoutNotch: CGSize? {
+        if isPill { return IslandGeometry.pillCore }
+        return notch.map { CGSize(width: $0.width / contentScale, height: $0.height / contentScale) }
+    }
     /// Gap between the top of the screen and the island.
     var topMargin: CGFloat { IslandGeometry.topMargin(style: style, notch: notch) }
     var theme: IslandTheme { settingsStore.settings.theme }
