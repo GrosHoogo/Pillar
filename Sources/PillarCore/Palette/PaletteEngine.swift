@@ -6,10 +6,13 @@ public struct PaletteResult: Identifiable {
     public var subtitle: String?
     public var systemImage: String
     public var score: Int
+    /// Optional file whose Finder icon should be shown instead of the SF Symbol (e.g. an application).
+    public var iconFilePath: String?
     public var action: @MainActor () -> Void
 
     public init(id: String, title: String, subtitle: String? = nil, systemImage: String, score: Int,
-                action: @escaping @MainActor () -> Void) {
+                iconFilePath: String? = nil, action: @escaping @MainActor () -> Void) {
+        self.iconFilePath = iconFilePath
         self.id = id; self.title = title; self.subtitle = subtitle
         self.systemImage = systemImage; self.score = score; self.action = action
     }

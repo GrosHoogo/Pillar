@@ -81,3 +81,17 @@ final class PaletteEngineTests: XCTestCase {
         XCTAssertEqual(ran, "settings")
     }
 }
+
+final class CustomCommandTests: XCTestCase {
+    func testParseFiltersUnsafeTargets() {
+        let json = """
+        [{"title":"Docs","target":"https://developer.apple.com"},
+         {"title":"Evil","target":"javascript:alert(1)"},
+         {"title":"Shell","target":"rm -rf /"},
+         {"title":"","target":"https://a.b"},
+         {"title":"Notes","target":"/System/Applications/Notes.app"}]
+        """
+        XCTAssertEqual(CustomCommand.parse(Data(json.utf8)).map(\.title), ["Docs", "Notes"])
+    }
+    func testGarbageYieldsEmpty() { XCTAssertTrue(CustomCommand.parse(Data("{}".utf8)).isEmpty) }
+}

@@ -25,6 +25,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         add(menu, "Toggle Island", #selector(toggle))
+        add(menu, "Command Palette  ⌃⌥K", #selector(palette))
         for module in delegate.registry.modules where delegate.registry.running.contains(module.descriptor.id) {
             if let contributor = module as? MenuContributing {
                 menu.addItem(.separator())
@@ -48,6 +49,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     @objc private func toggle() { delegate.toggleIsland() }
+    @objc private func palette() { delegate.showPalette() }
     @objc private func settings() { delegate.showSettings() }
     #if DEBUG
     @objc private func testActivity() { delegate.startTestActivity() }

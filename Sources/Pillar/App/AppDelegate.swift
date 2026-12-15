@@ -14,6 +14,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var windowController: IslandWindowController?
     private var menuBar: MenuBarController?
     private(set) var registry: ModuleRegistry!
+    private var palette: PaletteController!
+    private let timers = TimerModule()
+    private let clipboard = ClipboardModule()
+    private let commands = CommandsProvider()
     private var settingsWindow: NSWindow?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -34,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.windowController?.screenParametersChanged()
             self.registry.apply(overrides: new.moduleOverrides)
         }
+        setUpPalette()
         menuBar = MenuBarController(delegate: self)
         log.info("Pillar launched")
     }
@@ -48,7 +53,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         registry.register(BatteryModule())
         registry.register(VolumeModule())
         registry.register(NowPlayingModule(store: nowPlaying))
-        registry.register(TimerModule())
+        registry.register(timers)
+        registry.register(clipboard)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
@@ -67,6 +73,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         NSApp.activate()
         settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    func showPalette() { palette.toggle() }
+
+    private func setUpPalette() {
+        let engine = PaletteEngine()
+        engine.providers = [
+            commands,
+            CalculatorProvider(copy: { text in
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(text, forType: .string)
+            }),
+            WebSearchProvider(open: { NSWorkspace.shared.open($0) }),
+            ApplicationsProvider(),
+            ClipboardProvider(module: clipboard, isEnabled: { [weak self] in self?.registry.running.contains("clipboard") == true }),
+            CustomCommandsProvider(),
+        ]
+        palette = PaletteController(engine: engine)
+        commands.commands = [
+            PaletteCommand(id: "pillar.island", title: "Toggle Island", systemImage: "capsule.tophalf.filled", keywords: ["expand", "collapse"]) { [weak self] in self?.toggleIsland() },
+            PaletteCommand(id: "pillar.settings", title: "Pillar Settings", subtitle: "Preferences", systemImage: "gearshape", keywords: ["preferences", "options"]) { [weak self] in self?.showSettings() },
+            PaletteCommand(id: "pillar.clipboard", title: "Clipboard History", subtitle: "Search what you copied", systemImage: "doc.on.clipboard") { [weak self] in
+                self?.palette.show(query: "cb ")
+            },
+            PaletteCommand(id: "pillar.clipboard.clear", title: "Clear Clipboard History", systemImage: "trash", keywords: ["clipboard"]) { [weak self] in self?.clipboard.clearHistory() },
+            PaletteCommand(id: "timer.5", title: "Start 5 minute timer", systemImage: "timer", keywords: ["countdown"]) { [weak self] in self?.timers.startCountdown(minutes: 5) },
+            PaletteCommand(id: "timer.10", title: "Start 10 minute timer", systemImage: "timer", keywords: ["countdown"]) { [weak self] in self?.timers.startCountdown(minutes: 10) },
+            PaletteCommand(id: "timer.25", title: "Start 25 minute timer", systemImage: "timer", keywords: ["countdown"]) { [weak self] in self?.timers.startCountdown(minutes: 25) },
+            PaletteCommand(id: "timer.focus", title: "Start Pomodoro focus", systemImage: "brain.head.profile", keywords: ["pomodoro", "focus"]) { [weak self] in self?.timers.startFocus() },
+            PaletteCommand(id: "pillar.quit", title: "Quit Pillar", systemImage: "power", keywords: ["exit"]) { NSApp.terminate(nil) },
+        ]
+        if !palette.isHotKeyRegistered { log.warning("Could not register ⌃⌥K (already in use?)") }
     }
 
     func toggleIsland() { viewModel.toggleExpanded() }
