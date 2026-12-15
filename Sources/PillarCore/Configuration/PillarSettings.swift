@@ -1,0 +1,39 @@
+import Foundation
+
+/// Which display hosts the island.
+public enum DisplayPreference: Codable, Hashable, Sendable {
+    /// The built-in notched display if present, otherwise the main display.
+    case automatic
+    case main
+    /// A specific `CGDirectDisplayID`.
+    case specific(UInt32)
+}
+
+/// User preferences. Decoding is tolerant so older/newer files never crash the app.
+public struct PillarSettings: Codable, Equatable, Sendable {
+    public var hoverToExpand = true
+    /// Seconds the pointer must be away before the island collapses.
+    public var autoCollapseDelay: Double = 0.6
+    public var display: DisplayPreference = .automatic
+    /// Multiplier applied to island sizes (clamped by `IslandGeometry`).
+    public var sizeScale: Double = 1.0
+    public var horizontalOffset: Double = 0
+    public var onboardingCompleted = false
+
+    public init() {}
+
+    private enum CodingKeys: String, CodingKey {
+        case hoverToExpand, autoCollapseDelay, display, sizeScale, horizontalOffset, onboardingCompleted
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = PillarSettings()
+        hoverToExpand = try c.decodeIfPresent(Bool.self, forKey: .hoverToExpand) ?? d.hoverToExpand
+        autoCollapseDelay = try c.decodeIfPresent(Double.self, forKey: .autoCollapseDelay) ?? d.autoCollapseDelay
+        display = try c.decodeIfPresent(DisplayPreference.self, forKey: .display) ?? d.display
+        sizeScale = try c.decodeIfPresent(Double.self, forKey: .sizeScale) ?? d.sizeScale
+        horizontalOffset = try c.decodeIfPresent(Double.self, forKey: .horizontalOffset) ?? d.horizontalOffset
+        onboardingCompleted = try c.decodeIfPresent(Bool.self, forKey: .onboardingCompleted) ?? d.onboardingCompleted
+    }
+}
