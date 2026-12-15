@@ -14,7 +14,7 @@ enum ClaudeLimitsClient {
         case keychainDenied         // the user refused (or cancelled) the Keychain prompt
         case loginExpired           // Claude Code's saved login expired: Claude Code must refresh it
         case tokenRejected          // the token the user pasted was refused (wrong, revoked, or lacks the scope)
-        case rateLimited
+        case rateLimited(retryAfter: TimeInterval)
         case unavailable(String)    // network or unexpected response
     }
 
@@ -24,23 +24,27 @@ enum ClaudeLimitsClient {
 
     /// Blocking (Keychain prompts can wait on the user): call from a background task.
     nonisolated static func fetch() async -> Result<ClaudeLimits, Failure> {
-        let credentials: ClaudeLimitsParser.Credentials
-        let usingPastedToken: Bool
+        // 1. A token the user pasted. Long-lived tokens from `claude setup-token` may lack the scope this
+        //    endpoint needs, so a refusal falls through to Claude Code's own login instead of failing.
+        var pastedRejected = false
         if let pasted = ClaudeTokenStore.read() {
-            // A token the user gave Pillar takes priority; the Keychain of Claude Code is not touched.
-            credentials = .init(accessToken: pasted, expiresAt: nil, plan: nil)
-            usingPastedToken = true
-        } else {
-            usingPastedToken = false
-            switch readCredentials() {
-            case .success(let c): credentials = c
-            case .failure(let f): return .failure(f)
-            }
-            if let expiry = credentials.expiresAt, expiry <= Date() { return .failure(.loginExpired) }
+            let result = await request(token: pasted, plan: nil, rejection: .tokenRejected)
+            if case .failure(.tokenRejected) = result { pastedRejected = true } else { return result }
         }
+        // 2. Claude Code's own login from the Keychain.
+        let credentials: ClaudeLimitsParser.Credentials
+        switch readCredentials() {
+        case .success(let c): credentials = c
+        case .failure(let f): return .failure(pastedRejected && f == .notSignedIn ? .tokenRejected : f)
+        }
+        if let expiry = credentials.expiresAt, expiry <= Date() { return .failure(.loginExpired) }
+        return await request(token: credentials.accessToken, plan: credentials.plan, rejection: .loginExpired)
+    }
+
+    nonisolated private static func request(token: String, plan: String?, rejection: Failure) async -> Result<ClaudeLimits, Failure> {
 
         var request = URLRequest(url: endpoint, timeoutInterval: 15)
-        request.setValue("Bearer \(credentials.accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("oauth-2025-04-20", forHTTPHeaderField: "anthropic-beta")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("Pillar", forHTTPHeaderField: "User-Agent")
@@ -48,20 +52,30 @@ enum ClaudeLimitsClient {
         do {
             let (data, response) = try await session.data(for: request)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            log.info("usage request finished with HTTP \(status)")
+            if status == 200 { log.info("usage request finished with HTTP 200") }
+            else { log.info("usage request finished with HTTP \(status): \(apiMessage(data), privacy: .public)") }
             switch status {
             case 200:
-                guard let limits = ClaudeLimitsParser.limits(from: data, plan: credentials.plan) else {
+                guard let limits = ClaudeLimitsParser.limits(from: data, plan: plan) else {
                     return .failure(.unavailable("Unexpected response from Anthropic."))
                 }
                 return .success(limits)
-            case 401, 403: return .failure(usingPastedToken ? .tokenRejected : .loginExpired)
-            case 429: return .failure(.rateLimited)
+            case 401, 403: return .failure(rejection)
+            case 429:
+                let header = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Retry-After").flatMap(TimeInterval.init)
+                return .failure(.rateLimited(retryAfter: min(max(header ?? 300, 60), 3600)))
             default: return .failure(.unavailable("Anthropic answered with HTTP \(status)."))
             }
         } catch {
             return .failure(.unavailable("Could not reach Anthropic (\((error as? URLError)?.code.rawValue ?? 0))."))
         }
+    }
+
+    /// The `error.message` of an Anthropic error body (never contains credentials), truncated for the log.
+    nonisolated private static func apiMessage(_ data: Data) -> String {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let error = root["error"] as? [String: Any], let message = error["message"] as? String else { return "no message" }
+        return String(message.prefix(160))
     }
 
     nonisolated private static func readCredentials() -> Result<ClaudeLimitsParser.Credentials, Failure> {

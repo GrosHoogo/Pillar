@@ -17,6 +17,9 @@ final class ClaudeUsageLoader {
     @ObservationIgnored var liveEnabled: () -> Bool = { false }
     @ObservationIgnored var setLiveEnabled: (Bool) -> Void = { _ in }
     @ObservationIgnored private var limitsFetchedAt: Date?
+    /// After a 429 nothing is requested until this date (the endpoint is strict about repeated calls).
+    private(set) var blockedUntil: Date?
+    @ObservationIgnored private var fetching = false
 
     /// Opt in: the next fetch makes macOS ask for Keychain access to Claude Code's login.
     func connectLive() { setLiveEnabled(true); reloadLimits(force: true) }
@@ -29,6 +32,7 @@ final class ClaudeUsageLoader {
         tokenSaved = true
         setLiveEnabled(true)
         limits = .off
+        blockedUntil = nil
         reloadLimits(force: true)
         return true
     }
@@ -47,15 +51,20 @@ final class ClaudeUsageLoader {
         if previewLocked { return }
         #endif
         guard liveEnabled() else { limits = .off; return }
-        if limits == .loading { return }
-        if !force, let t = limitsFetchedAt, Date().timeIntervalSince(t) < 120, case .loaded = limits { return }
+        if fetching { return }
+        if let until = blockedUntil, until > Date() { return }
+        // Automatic refreshes are spaced out; only an explicit tap may come sooner (but never during a block).
+        if !force, let t = limitsFetchedAt, Date().timeIntervalSince(t) < 300 { return }
         if case .loaded = limits {} else { limits = .loading }
+        fetching = true
         Task {
             let result = await ClaudeLimitsClient.fetch()
+            fetching = false
             limitsFetchedAt = Date()
             switch result {
-            case .success(let l): limits = .loaded(l)
+            case .success(let l): limits = .loaded(l); blockedUntil = nil
             case .failure(let f):
+                if case .rateLimited(let wait) = f { blockedUntil = Date().addingTimeInterval(wait) }
                 // Keep the last good numbers when only a refresh failed.
                 if case .loaded = limits, f != .notSignedIn, f != .keychainDenied { break }
                 limits = .problem(f)

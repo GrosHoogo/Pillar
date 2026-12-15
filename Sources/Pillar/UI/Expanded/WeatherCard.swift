@@ -179,6 +179,7 @@ struct ClaudeUsageCard: View {
             HStack(spacing: 6) {
                 Text(Self.message(for: f)).font(.system(size: 10)).foregroundStyle(.orange).lineLimit(2)
                 Button("Retry") { loader.reloadLimits(force: true) }
+                    .disabled(loader.blockedUntil.map { $0 > Date() } ?? false)
                     .buttonStyle(.plain).font(.system(size: 10, weight: .semibold))
             }
         case .loaded:
@@ -192,7 +193,7 @@ struct ClaudeUsageCard: View {
         case .keychainDenied: "Keychain access was declined."
         case .loginExpired: "Claude login expired: open Claude Code once."
         case .tokenRejected: "Token refused. Check it in Settings."
-        case .rateLimited: "Rate limited, try again soon."
+        case .rateLimited: "Anthropic asked Pillar to slow down. It retries automatically."
         case .unavailable: "Limits unavailable right now."
         }
     }
