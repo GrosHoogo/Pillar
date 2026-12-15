@@ -53,7 +53,7 @@ final class BatteryModule: PillarModule {
                     title: "Fully charged", subtitle: "You can unplug", systemImage: "battery.100.bolt", level: 1))
             case .low(let p), .critical(let p):
                 context.activities.upsert(Activity(
-                    id: Self.lowActivityID, title: "Low battery", subtitle: "\(p)% remaining",
+                    id: Self.lowActivityID, title: "Low battery", subtitle: L10n.tr("%lld%% remaining", p),
                     iconSystemName: "battery.0percent", progress: Double(p) / 100, priority: .critical))
             case .recovered:
                 context.activities.end(id: Self.lowActivityID)

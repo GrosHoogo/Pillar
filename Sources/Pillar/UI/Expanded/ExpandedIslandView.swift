@@ -29,6 +29,15 @@ struct ExpandedIslandView: View {
     let viewModel: IslandViewModel
 
     var body: some View {
+        if viewModel.onboardingActive {
+            OnboardingView(viewModel: viewModel)
+        } else {
+            dashboard
+        }
+    }
+
+    @ViewBuilder
+    private var dashboard: some View {
         let layout = viewModel.layoutNotch
         let headerHeight = layout?.height ?? IslandGeometry.virtualNotch.height
         let notchWidth = viewModel.isPill ? 16 : (layout?.width ?? IslandGeometry.virtualNotch.width)

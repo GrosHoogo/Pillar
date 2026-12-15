@@ -57,7 +57,7 @@ final class PaletteController {
         panel.hasShadow = true
         panel.hidesOnDeactivate = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        panel.contentView = NSHostingView(rootView: PaletteView(model: model))
+        panel.contentView = NSHostingView(rootView: PaletteView(model: model).environment(\.locale, L10n.locale))
         model.dismiss = { [weak self] in self?.hide() }
         resignObserver = NotificationCenter.default.addObserver(
             forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
@@ -140,8 +140,8 @@ struct PaletteView: View {
             }
             .frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 1) {
-                Text(r.title).font(.system(size: 14, weight: .medium)).lineLimit(1)
-                if let s = r.subtitle, !s.isEmpty { Text(s).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                Text(L10n.tr(r.title)).font(.system(size: 14, weight: .medium)).lineLimit(1)
+                if let s = r.subtitle, !s.isEmpty { Text(L10n.tr(s)).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
             }
             Spacer()
             if index < 9 { Text("⌘\(index + 1)").font(.caption).foregroundStyle(.tertiary) }

@@ -98,9 +98,9 @@ final class LocalAPIModule: NSObject, PillarModule, MenuContributing {
     // MARK: Menu
 
     func menuItems() -> [NSMenuItem] {
-        let copy = NSMenuItem(title: "Copy Developer API Token", action: #selector(copyToken), keyEquivalent: "")
+        let copy = NSMenuItem(title: L10n.tr("Copy Developer API Token"), action: #selector(copyToken), keyEquivalent: "")
         copy.target = self
-        let regen = NSMenuItem(title: "Regenerate Developer API Token", action: #selector(regenerate), keyEquivalent: "")
+        let regen = NSMenuItem(title: L10n.tr("Regenerate Developer API Token"), action: #selector(regenerate), keyEquivalent: "")
         regen.target = self
         return [copy, regen]
     }

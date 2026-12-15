@@ -15,6 +15,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$SCRATCH/$CONFIG/Pillar" "$APP/Contents/MacOS/Pillar"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns Resources/MenuBarIcon.png "Resources/MenuBarIcon@2x.png" "$APP/Contents/Resources/"
+# String tables (English source + French); the app switches language at runtime.
+for lang in en fr; do mkdir -p "$APP/Contents/Resources/$lang.lproj"; cp "Resources/$lang.lproj/Localizable.strings" "$APP/Contents/Resources/$lang.lproj/"; done
 xattr -cr "$APP" 2>/dev/null || true
 codesign --force --sign "${PILLAR_SIGN_IDENTITY:--}" "$APP"
 echo "Built $APP"

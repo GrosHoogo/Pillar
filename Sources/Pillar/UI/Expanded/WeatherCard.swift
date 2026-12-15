@@ -55,13 +55,13 @@ struct WeatherCard: View {
         Spacer(minLength: 0)
         HStack(spacing: 0) {
             ForEach(Array(f.hours.enumerated()), id: \.offset) { i, h in
-                column(top: i == 0 ? "Now" : h.time.formatted(Date.FormatStyle(timeZone: f.timeZone).hour()),
+                column(top: i == 0 ? L10n.tr("Now") : h.time.formatted(Date.FormatStyle(locale: L10n.locale, timeZone: f.timeZone).hour()),
                        symbol: WeatherCode.symbol(h.code, isDay: h.isDay), value: deg(h.temperature), low: nil)
             }
         }
         HStack(spacing: 0) {
             ForEach(Array(f.days.enumerated()), id: \.offset) { i, d in
-                column(top: i == 0 ? "Today" : d.date.formatted(Date.FormatStyle(timeZone: f.timeZone).weekday(.abbreviated)),
+                column(top: i == 0 ? L10n.tr("Today") : d.date.formatted(Date.FormatStyle(locale: L10n.locale, timeZone: f.timeZone).weekday(.abbreviated)),
                        symbol: WeatherCode.symbol(d.code), value: deg(d.high), low: deg(d.low))
             }
         }

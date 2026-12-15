@@ -48,6 +48,15 @@ struct SettingsTab: View {
                     tile("Hover to Open", "cursorarrow.motionlines", .blue, store.settings.hoverToExpand) {
                         store.update { $0.hoverToExpand.toggle() }
                     }
+                    tile("Single Click to Open", "hand.tap.fill", .mint, store.settings.expandTrigger == .click) {
+                        store.update { $0.expandTrigger = $0.expandTrigger == .click ? .doubleClick : .click }
+                    }
+                    tile("Swipe Between Tabs", "arrow.left.arrow.right", .indigo, store.settings.swipeBetweenTabs) {
+                        store.update { $0.swipeBetweenTabs.toggle() }
+                    }
+                    tile("Swipe to Open", "hand.draw.fill", .pink, store.settings.swipeToOpen) {
+                        store.update { $0.swipeToOpen.toggle() }
+                    }
                     tile("Keep Open", "pin.fill", .orange, viewModel.keepOpen) { viewModel.keepOpen.toggle() }
                     tile("Weather", "cloud.sun.fill", .cyan, store.settings.weatherEnabled) {
                         if store.settings.weatherEnabled { store.update { $0.weatherEnabled = false } } else { viewModel.weather.enable() }
@@ -69,6 +78,20 @@ struct SettingsTab: View {
 
                 section("Appearance")
                 VStack(spacing: 0) {
+                    row("paintpalette.fill", .orange, "Theme") { themePicker }
+                    Divider().padding(.leading, 52).opacity(0.4)
+                    row("capsule.portrait.tophalf.filled", .cyan, "Island Shape") {
+                        cycleButton(shapeLabel) { store.update { $0.islandStyle = $0.islandStyle.next } }
+                    }
+                    Divider().padding(.leading, 52).opacity(0.4)
+                    row("globe", .green, "Language") {
+                        cycleButton(languageLabel) { store.update { $0.language = $0.language.next } }
+                    }
+                    Divider().padding(.leading, 52).opacity(0.4)
+                    row("hand.point.up.left.fill", .indigo, "Gesture Sensitivity") {
+                        cycleButton(sensitivityLabel) { store.update { $0.gestureSensitivity = $0.gestureSensitivity.next } }
+                    }
+                    Divider().padding(.leading, 52).opacity(0.4)
                     row("arrow.left.and.right", .blue, "Island Size") {
                         stepper(value: Binding(get: { store.settings.sizeScale },
                                                set: { v in store.update { $0.sizeScale = min(max(v, 0.7), 1.5) } }),
@@ -83,7 +106,7 @@ struct SettingsTab: View {
                     Divider().padding(.leading, 52).opacity(0.4)
                     row("display", .pink, "Display") {
                         Button(action: cycleDisplay) {
-                            Text(displayLabel).font(.system(size: 13, weight: .medium)).padding(.horizontal, 12).frame(height: 26)
+                            Text(LocalizedStringKey(displayLabel)).font(.system(size: 13, weight: .medium)).padding(.horizontal, 12).frame(height: 26)
                                 .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                         }.buttonStyle(.plain)
                     }
@@ -116,6 +139,55 @@ struct SettingsTab: View {
         }
         .scrollIndicators(.never)
         .foregroundStyle(.white)
+    }
+
+    private var shapeLabel: LocalizedStringKey {
+        switch store.settings.islandStyle {
+        case .automatic: "Automatic"
+        case .notch: "Notch"
+        case .pill: "Pill"
+        }
+    }
+
+    private var languageLabel: LocalizedStringKey {
+        switch store.settings.language {
+        case .system: "System"
+        case .english: "English"
+        case .french: "Français"
+        }
+    }
+
+    private var sensitivityLabel: LocalizedStringKey {
+        switch store.settings.gestureSensitivity {
+        case .low: "Low"
+        case .medium: "Medium"
+        case .high: "High"
+        }
+    }
+
+    private func cycleButton(_ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label).font(.system(size: 13, weight: .medium)).padding(.horizontal, 12).frame(height: 26)
+                .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }.buttonStyle(.plain)
+    }
+
+    /// One swatch per theme; the selected one gets a ring.
+    private var themePicker: some View {
+        HStack(spacing: 8) {
+            ForEach(IslandTheme.allCases, id: \.self) { theme in
+                let palette = ThemePalette(theme)
+                Button { store.update { $0.theme = theme } } label: {
+                    Circle()
+                        .fill(LinearGradient(colors: [palette.accent, palette.bottom], startPoint: .top, endPoint: .bottom))
+                        .frame(width: 20, height: 20)
+                        .overlay(Circle().stroke(.white.opacity(store.settings.theme == theme ? 0.95 : 0.2), lineWidth: store.settings.theme == theme ? 2 : 1))
+                }
+                .buttonStyle(.plain)
+                .help(Text(LocalizedStringKey(palette.name)))
+                .accessibilityLabel(Text(LocalizedStringKey(palette.name)))
+            }
+        }
     }
 
     private func section(_ title: LocalizedStringKey) -> some View {

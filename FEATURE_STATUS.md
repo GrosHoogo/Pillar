@@ -2,7 +2,7 @@
 
 Legend: ✅ implemented & tested · 🟡 implemented, not fully verified · ⛔ blocked by API limits · 📋 planned
 
-Unit tests: 88 passing (logic in `PillarCore`). UI/visual behaviour has **not** been verified by automated UI tests.
+Unit tests: 114 passing (logic in `PillarCore`). UI/visual behaviour has **not** been verified by automated UI tests.
 
 ## Island engine
 | Feature | Status | Notes |
@@ -13,7 +13,11 @@ Unit tests: 88 passing (logic in `PillarCore`). UI/visual behaviour has **not** 
 | Multi-display, offset, size | 🟡 | Implemented; untested on multiple displays. |
 | Reduce Motion | 🟡 | Curves switch; not audited everywhere. |
 | Module system + per-module toggles | ✅ | Registry unit-tested. |
-| Onboarding, localization (FR), themes, gestures beyond hover/click/swipe-artwork | 📋 | |
+| First-launch onboarding (in-island tour: welcome, look & language, modules with permission notes, tips) | 🟡 | Rendered offscreen in EN/FR; flow not yet clicked through on screen. Re-run from the menu bar (“Welcome Tour…”). No UI tests yet. |
+| French localization (runtime switch: System / English / Français) | 🟡 | String tables ✅ tested (same keys, matching placeholders). UI chrome, modules, notices and menus translated; palette search results (“Search Google for …”), calendar event titles, track metadata and error messages from macOS stay as-is. |
+| Themes (Midnight, Graphite, Ocean, Forest, Sunset, Violet) | 🟡 | Tints the expanded gradient, selected tab and progress bars; the compact island stays black to blend with the notch. |
+| Pill island shape (Automatic / Notch / Pill) | 🟡 | Geometry ✅ tested; rendering checked offscreen only. “Automatic” picks the pill on Macs without a notch. Not tested on a notch-less Mac or multiple displays. |
+| Gestures: two-finger swipe between tabs / skip track on the media card, swipe down/up to open/close (opt-in), single-click-to-open, sensitivity | 🟡 | Recognizer ✅ tested (threshold, axis dominance, cooldown, one fire per gesture). Trackpad only (mouse wheels and inertia ignored). Not typed-input aware: no key monitoring, so “typing protection” is limited to threshold, dominance and cooldown. Chassis-tap gestures not implemented (no reliable public API). |
 
 ## Modules
 | Module | Status | Notes |

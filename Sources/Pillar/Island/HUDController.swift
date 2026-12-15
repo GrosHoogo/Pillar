@@ -73,7 +73,7 @@ struct HUDView: View {
                         .frame(width: 30)
                         .contentTransition(.symbolEffect(.replace))
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(notice.title).font(.system(size: 13, weight: .semibold))
+                        Text(L10n.tr(notice.title)).font(.system(size: 13, weight: .semibold))
                         if let level = notice.level { HUDGauge(level: level) }
                     }
                     if let level = notice.level {

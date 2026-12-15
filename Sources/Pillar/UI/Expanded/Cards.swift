@@ -61,7 +61,7 @@ struct CalendarCard: View {
                 ProgressView(value: now.timeIntervalSince(e.start), total: e.end.timeIntervalSince(e.start))
                     .tint(.green).controlSize(.mini)
             } else {
-                Text(e.isAllDay ? "All day" : e.start.formatted(date: .omitted, time: .shortened))
+                Text(e.isAllDay ? "All day" : e.start.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: L10n.locale)))
                     .font(.system(size: 11)).foregroundStyle(.pink)
             }
         }
@@ -97,7 +97,7 @@ struct TimerCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(TimerModule.format(t.remaining(at: now) ?? t.elapsed(at: now)))
                     .font(.system(size: 20, weight: .medium).monospacedDigit())
-                Text(t.label).font(.system(size: 10)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                Text(L10n.tr(t.label)).font(.system(size: 10)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
             }
             Spacer(minLength: 0)
             round(t.isPaused ? "play.fill" : "pause.fill") { t.isPaused ? engine.resume(id: t.id) : engine.pause(id: t.id) }

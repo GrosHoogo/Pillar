@@ -66,10 +66,10 @@ final class ClipboardProvider: PaletteProvider {
                 subtitle: [item.kind.rawValue.capitalized, item.sourceApp].compactMap { $0 }.joined(separator: " · "),
                 systemImage: Self.symbol(item.kind), score: base) { [weak module] in module?.copyAgain(item) })
             if item.kind == .url, let url = URL(string: item.text) {
-                out.append(PaletteResult(id: "clip.open.\(item.id)", title: "Open \(url.host ?? item.text)", subtitle: "Smart action",
+                out.append(PaletteResult(id: "clip.open.\(item.id)", title: L10n.tr("Open %@", url.host ?? item.text), subtitle: "Smart action",
                                          systemImage: "safari", score: base - 500) { NSWorkspace.shared.open(url) })
             } else if item.kind == .email, let url = URL(string: "mailto:\(item.text)") {
-                out.append(PaletteResult(id: "clip.mail.\(item.id)", title: "Write to \(item.text)", subtitle: "Smart action",
+                out.append(PaletteResult(id: "clip.mail.\(item.id)", title: L10n.tr("Write to %@", item.text), subtitle: "Smart action",
                                          systemImage: "envelope", score: base - 500) { NSWorkspace.shared.open(url) })
             }
         }

@@ -122,7 +122,7 @@ final class ClipboardModule: NSObject, PillarModule, MenuContributing {
     }
 
     func menuItems() -> [NSMenuItem] {
-        let clear = NSMenuItem(title: "Clear Clipboard History", action: #selector(clearAction), keyEquivalent: "")
+        let clear = NSMenuItem(title: L10n.tr("Clear Clipboard History"), action: #selector(clearAction), keyEquivalent: "")
         clear.target = self
         return [clear]
     }

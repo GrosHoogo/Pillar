@@ -65,6 +65,15 @@ public enum GestureSensitivity: String, Codable, CaseIterable, Sendable {
     }
 }
 
+extension CaseIterable where Self: Equatable {
+    /// The next case, wrapping around (used by "cycle" controls).
+    public var next: Self {
+        let all = Array(Self.allCases)
+        let i = all.firstIndex(of: self) ?? 0
+        return all[(i + 1) % all.count]
+    }
+}
+
 /// User preferences. Decoding is tolerant so older/newer files never crash the app.
 public struct PillarSettings: Codable, Equatable, Sendable {
     /// Off by default: the big island opens on double-click so it never pops up by accident.

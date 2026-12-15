@@ -51,6 +51,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         viewModel.modulesChanged()
         menuBar = MenuBarController(delegate: self)
         log.info("Pillar launched")
+        viewModel.settingsChanged()
+        if !settings.settings.onboardingCompleted {
+            // Let the island settle at the notch first, then open the tour.
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(1))
+                if CommandLine.arguments.contains(where: { $0.hasPrefix("--snapshot") }) { return }
+                self?.viewModel.startOnboarding()
+            }
+        }
         #if DEBUG
         runSnapshotIfRequested()
         #endif
@@ -167,6 +176,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             viewModel.weather.debugShow(WeatherForecast(temperature: 9, code: 3, isDay: true, high: 12, low: 5, hours: hours, days: days, timeZone: tz), place: "Sample city")
             viewModel.claudeUsage.reload()
             // Optional: --style notch|pill  --theme <name>  --lang en|fr  --tab <home|music|activity|clipboard|settings>
+            let savedSettings = settings.settings   // snapshot flags must never leak into the saved preferences
             func flag(_ name: String) -> String? { args.firstIndex(of: name).flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil } }
             settings.update {
                 if let v = flag("--style").flatMap(IslandStyle.init(rawValue:)) { $0.islandStyle = v }
@@ -175,6 +185,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             viewModel.settingsChanged()
             if let t = flag("--tab").flatMap(IslandTab.init(rawValue:)) { viewModel.tab = t }
+            if let step = flag("--onboarding").flatMap(Int.init) { viewModel.startOnboarding(); viewModel.onboardingStep = step }
             viewModel.expandIfNeeded()
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(2))
@@ -186,6 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if let img = renderer.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {
                     try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: args[h + 1]))
                 }
+                settings.update { $0 = savedSettings }
                 NSApp.terminate(nil)
             }
             return

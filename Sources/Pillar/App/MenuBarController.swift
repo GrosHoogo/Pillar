@@ -17,7 +17,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         self.delegate = delegate
         super.init()
         item.button?.image = Self.glyph()
-        item.button?.toolTip = "Pillar — Everything, in one little space."
+        item.button?.toolTip = L10n.tr("Pillar — Everything, in one little space.")
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
@@ -54,12 +54,13 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         #endif
         menu.addItem(.separator())
         add(menu, "Settings…", #selector(settings), key: ",")
+        add(menu, "Welcome Tour…", #selector(tour))
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Pillar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: L10n.tr("Quit Pillar"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     }
 
     private func add(_ menu: NSMenu, _ title: String, _ action: Selector, key: String = "") {
-        let i = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        let i = NSMenuItem(title: L10n.tr(title), action: action, keyEquivalent: key)
         i.target = self
         menu.addItem(i)
     }
@@ -67,6 +68,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func toggle() { delegate.toggleIsland() }
     @objc private func palette() { delegate.showPalette() }
     @objc private func settings() { delegate.showSettings() }
+    @objc private func tour() { delegate.viewModel.startOnboarding() }
     #if DEBUG
     @objc private func testActivity() { delegate.startTestActivity() }
     #endif

@@ -19,13 +19,33 @@ enum L10n {
         }
     }
 
-    /// Translates a key; returns the key itself when no translation exists.
-    static func tr(_ key: String) -> String {
-        bundle.localizedString(forKey: key, value: key, table: nil)
+    private static let missing = "\u{1}"
+
+    private static func lookup(_ key: String) -> String? {
+        let r = bundle.localizedString(forKey: key, value: missing, table: nil)
+        return r == missing ? nil : r
     }
 
-    /// Translates a format string, then fills it in.
+    /// Translates a message. Exact keys win; otherwise whole numbers are treated as `%lld` placeholders
+    /// ("5 min timer" → key "%lld min timer"), so strings built with interpolation still translate.
+    static func tr(_ text: String) -> String {
+        if let exact = lookup(text) { return exact }
+        let digits = try? NSRegularExpression(pattern: "[0-9]+")
+        let ns = text as NSString
+        let matches = digits?.matches(in: text, range: NSRange(location: 0, length: ns.length)) ?? []
+        guard !matches.isEmpty else { return text }
+        var template = text
+        var numbers: [Int64] = []
+        for m in matches.reversed() {
+            numbers.insert(Int64(ns.substring(with: m.range)) ?? 0, at: 0)
+            template = (template as NSString).replacingCharacters(in: m.range, with: "%lld")
+        }
+        guard let format = lookup(template) else { return text }
+        return String(format: format, locale: locale, arguments: numbers.map { $0 as CVarArg })
+    }
+
+    /// Translates a format string (`"%@ finished"`), then fills it in.
     static func tr(_ key: String, _ args: CVarArg...) -> String {
-        String(format: tr(key), locale: locale, arguments: args)
+        String(format: lookup(key) ?? key, locale: locale, arguments: args)
     }
 }

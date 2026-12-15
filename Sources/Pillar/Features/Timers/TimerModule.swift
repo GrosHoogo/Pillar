@@ -53,7 +53,7 @@ final class TimerModule: NSObject, PillarModule, MenuContributing {
             let shown = remaining ?? t.elapsed(at: date)
             context.activities.upsert(Activity(
                 id: Self.prefix + t.id, title: t.label,
-                subtitle: Self.format(shown) + (t.isPaused ? " · Paused" : ""),
+                subtitle: Self.format(shown) + (t.isPaused ? " · " + L10n.tr("Paused") : ""),
                 iconSystemName: icon(for: t.kind),
                 progress: t.duration.map { t.elapsed(at: date) / $0 },
                 priority: .high, state: t.isPaused ? .paused : .active,
@@ -78,7 +78,7 @@ final class TimerModule: NSObject, PillarModule, MenuContributing {
 
     private func finished(_ t: PillarTimer) {
         NSSound(named: "Glass")?.play()
-        context?.presentNotice(IslandNotice(title: "\(t.label) finished", subtitle: Self.format(t.duration ?? 0),
+        context?.presentNotice(IslandNotice(title: L10n.tr("%@ finished", L10n.tr(t.label)), subtitle: Self.format(t.duration ?? 0),
                                             systemImage: "checkmark.circle.fill"))
         if t.kind == .pomodoroFocus {
             focusCompleted += 1
@@ -106,22 +106,22 @@ final class TimerModule: NSObject, PillarModule, MenuContributing {
     // MARK: Menu
 
     func menuItems() -> [NSMenuItem] {
-        let parent = NSMenuItem(title: "Timers", action: nil, keyEquivalent: "")
+        let parent = NSMenuItem(title: L10n.tr("Timers"), action: nil, keyEquivalent: "")
         let menu = NSMenu()
         for minutes in [5, 10, 25, 45] {
-            let item = NSMenuItem(title: "Start \(minutes) minute timer", action: #selector(startPreset(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: L10n.tr("Start %lld minute timer", minutes), action: #selector(startPreset(_:)), keyEquivalent: "")
             item.target = self; item.tag = minutes
             menu.addItem(item)
         }
         menu.addItem(.separator())
-        let pomo = NSMenuItem(title: "Start Pomodoro focus (25 min)", action: #selector(startPomodoro), keyEquivalent: "")
+        let pomo = NSMenuItem(title: L10n.tr("Start Pomodoro focus (25 min)"), action: #selector(startPomodoro), keyEquivalent: "")
         pomo.target = self; menu.addItem(pomo)
-        let sw = NSMenuItem(title: "Start stopwatch", action: #selector(startStopwatch), keyEquivalent: "")
+        let sw = NSMenuItem(title: L10n.tr("Start stopwatch"), action: #selector(startStopwatch), keyEquivalent: "")
         sw.target = self; menu.addItem(sw)
         let streak = engine.focusStreak()
         if streak > 0 {
             menu.addItem(.separator())
-            menu.addItem(withTitle: "Focus streak: \(streak) day\(streak == 1 ? "" : "s")", action: nil, keyEquivalent: "").isEnabled = false
+            menu.addItem(withTitle: L10n.tr(streak == 1 ? "Focus streak: %lld day" : "Focus streak: %lld days", streak), action: nil, keyEquivalent: "").isEnabled = false
         }
         parent.submenu = menu
         return [parent]

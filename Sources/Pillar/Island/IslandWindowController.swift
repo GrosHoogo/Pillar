@@ -15,7 +15,9 @@ final class IslandWindowController {
         panel = IslandPanel(frame: CGRect(origin: .zero, size: viewModel.windowSize))
         let host = IslandHostingView(rootView: IslandView(viewModel: viewModel))
         host.onHoverChanged = { [weak viewModel] inside in viewModel?.pointerChanged(inside: inside) }
-        host.onDoubleClick = { [weak viewModel] in viewModel?.expandIfNeeded() }
+        host.onClick = { [weak viewModel] count in viewModel?.handleClick(count: count) }
+        host.onSwipe = { [weak viewModel] in viewModel?.handleSwipe($0) }
+        host.swipeThreshold = { [weak viewModel] in viewModel?.swipeThreshold }
         panel.contentView = host
 
         viewModel.onWindowSizeChanged = { [weak self] in self?.reposition() }

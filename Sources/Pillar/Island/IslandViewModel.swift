@@ -187,6 +187,68 @@ final class IslandViewModel {
     func toggleExpanded() { send(.toggleExpanded) }
     func collapse() { if !keepOpen { send(.collapse) } }
     func forceCollapse() { keepOpen = false; send(.collapse) }
+    /// Primary click on the island: opens the big island on a double-click (or a single click, if chosen).
+    func handleClick(count: Int) {
+        switch settingsStore.settings.expandTrigger {
+        case .doubleClick:
+            if count == 2 { expandIfNeeded() }
+        case .click:
+            // Not on the media card: its buttons would otherwise also open the dashboard.
+            if count == 1, mode != .media, mode != .expanded { expandIfNeeded() }
+        }
+    }
+
+    // MARK: Onboarding
+
+    private(set) var onboardingActive = false
+    var onboardingStep = 0
+
+    /// Opens the first-launch tour inside the island and keeps it open until it is finished.
+    func startOnboarding() {
+        onboardingStep = 0
+        onboardingActive = true
+        keepOpen = true
+        expandIfNeeded()
+    }
+
+    func finishOnboarding() {
+        onboardingActive = false
+        keepOpen = false
+        settingsStore.update { $0.onboardingCompleted = true }
+        tab = .home
+    }
+
+    /// Smallest swipe travel that counts, or `nil` when no gesture is enabled for the current state.
+    var swipeThreshold: Double? {
+        let s = settingsStore.settings
+        let any = s.swipeBetweenTabs || s.swipeToOpen || mode == .media
+        return any ? s.gestureSensitivity.threshold : nil
+    }
+
+    /// Two-finger swipe over the island: switch tab, skip track, or open/close it.
+    func handleSwipe(_ direction: SwipeRecognizer.Direction) {
+        let s = settingsStore.settings
+        switch (mode, direction) {
+        case (.expanded, .left), (.expanded, .right):
+            guard s.swipeBetweenTabs else { return }
+            let tabs = IslandTab.allCases
+            guard let i = tabs.firstIndex(of: tab) else { return }
+            let j = direction == .left ? i + 1 : i - 1
+            if tabs.indices.contains(j) { withAnimation(Motion.content) { tab = tabs[j] } }
+        case (.media, .left):
+            nowPlaying.send(.next)
+        case (.media, .right):
+            nowPlaying.send(.previous)
+        case (.expanded, .up):
+            // Scrollable tabs keep vertical swipes for scrolling.
+            if s.swipeToOpen, tab != .clipboard, tab != .settings { collapse() }
+        case (_, .down):
+            if s.swipeToOpen, mode != .expanded { expandIfNeeded() }
+        default:
+            break
+        }
+    }
+
     /// Double-click opens the big island; it never toggles it closed (click outside does that).
     func expandIfNeeded() { if mode != .expanded { send(.toggleExpanded) } }
 
