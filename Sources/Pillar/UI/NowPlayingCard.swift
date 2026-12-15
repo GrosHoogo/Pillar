@@ -5,27 +5,42 @@ import SwiftUI
 struct NowPlayingCard: View {
     let store: NowPlayingStore
     let track: NowPlayingTrack
+    var compact = false
 
     @State private var scrubValue: Double?
 
     var body: some View {
+        Group {
+            if compact { compactLayout } else { wideLayout }
+        }
+        .foregroundStyle(.white)
+    }
+
+    private var titles: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(track.title).font(.system(size: 14, weight: .semibold)).lineLimit(1)
+            Text(track.artist).font(.system(size: 12)).foregroundStyle(.white.opacity(0.65)).lineLimit(1)
+        }
+    }
+
+    private var wideLayout: some View {
         VStack(spacing: 8) {
             HStack(spacing: 12) {
                 artwork
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(track.title).font(.system(size: 14, weight: .semibold)).lineLimit(1)
-                    Text(track.artist).font(.system(size: 12)).foregroundStyle(.white.opacity(0.65)).lineLimit(1)
-                }
+                titles
                 Spacer(minLength: 0)
                 controls
             }
-            if store.automation == .granted {
-                scrubber
-            } else {
-                permissionHint
-            }
+            if store.automation == .granted { scrubber } else { permissionHint }
         }
-        .foregroundStyle(.white)
+    }
+
+    private var compactLayout: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) { artwork; titles }
+            HStack { Spacer(minLength: 0); controls; Spacer(minLength: 0) }
+            if store.automation == .granted { scrubber } else { permissionHint }
+        }
     }
 
     private var artwork: some View {

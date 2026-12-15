@@ -9,7 +9,7 @@ final class TimerModule: NSObject, PillarModule, MenuContributing {
         summary: "Countdowns, stopwatch and Pomodoro focus sessions shown as live activities.")
 
     private static let prefix = "timer."
-    private let engine: TimerEngine
+    let engine: TimerEngine
     private let store = JSONFileStore<[TimerSession]>(name: "timer-history.json")
     private var context: ModuleContext?
     private var plan = PomodoroPlan()

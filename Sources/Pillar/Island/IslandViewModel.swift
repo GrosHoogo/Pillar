@@ -3,14 +3,6 @@ import Observation
 import PillarCore
 import SwiftUI
 
-/// A one-tap shortcut shown on the expanded island's home screen.
-struct QuickAction: Identifiable {
-    let id: String
-    let title: String
-    let systemImage: String
-    let perform: @MainActor () -> Void
-}
-
 /// Bridges the pure core (state machine, activities, settings) to the island UI and window.
 @MainActor
 @Observable
@@ -22,8 +14,19 @@ final class IslandViewModel {
     private(set) var machine: IslandStateMachine
     private(set) var notch: CGSize?
     private(set) var notice: IslandNotice?
-    /// Shortcuts for the home screen; set by the app delegate.
-    var quickActions: [QuickAction] = []
+    var tab: IslandTab = .home
+
+    // Services used by the expanded dashboard; wired by the app delegate.
+    let timers: TimerEngine
+    let calendar = CalendarStore()
+    let system = SystemStatsSampler()
+    let clipboard: ClipboardStore
+    var clipboardEnabled: () -> Bool = { false }
+    var copyClipboardItem: (ClipboardItem) -> Void = { _ in }
+    var startTimer: (Int) -> Void = { _ in }
+    var startFocus: () -> Void = {}
+    var openPalette: () -> Void = {}
+    var openSettings: () -> Void = {}
 
     /// Size the SwiftUI content animates to.
     private(set) var contentSize: CGSize
@@ -38,8 +41,11 @@ final class IslandViewModel {
 
     static let transitionDuration: Duration = .milliseconds(450)
 
-    init(activities: ActivityManager, settingsStore: SettingsStore, nowPlaying: NowPlayingStore) {
+    init(activities: ActivityManager, settingsStore: SettingsStore, nowPlaying: NowPlayingStore,
+         timers: TimerEngine, clipboard: ClipboardStore) {
         self.nowPlaying = nowPlaying
+        self.timers = timers
+        self.clipboard = clipboard
         self.activities = activities
         self.settingsStore = settingsStore
         machine = IslandStateMachine(hoverExpands: settingsStore.settings.hoverToExpand)
@@ -108,6 +114,7 @@ final class IslandViewModel {
     }
 
     private func syncState() {
+        if mode == .expanded { system.start(); calendar.reload() } else { system.stop() }
         applyLayout(animated: true)
         guard machine.state.isTransitioning else { return }
         transitionTask?.cancel()

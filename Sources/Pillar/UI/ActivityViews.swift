@@ -106,38 +106,6 @@ struct GaugeBar: View {
     }
 }
 
-struct ExpandedView: View {
-    let activities: [Activity]
-    let nowPlaying: NowPlayingStore
-    let onAction: (Activity, ActivityAction) -> Void
-    let quickActions: [QuickAction]
-    let topInset: CGFloat
-
-    var body: some View {
-        let others = activities.filter { $0.id != NowPlayingModule.activityID }
-        VStack(alignment: .leading, spacing: 10) {
-            Spacer().frame(height: max(topInset, 28) - 8)
-            if let track = nowPlaying.track {
-                NowPlayingCard(store: nowPlaying, track: track)
-                ForEach(others.prefix(2)) { a in ActivityRow(activity: a) { onAction(a, $0) } }
-                Spacer(minLength: 0)
-            } else if others.isEmpty {
-                Text("All quiet. Start something:")
-                    .font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.55))
-                    .frame(maxWidth: .infinity)
-                QuickActionRow(actions: quickActions)
-                Spacer(minLength: 0)
-            } else {
-                ForEach(others.prefix(3)) { a in ActivityRow(activity: a) { onAction(a, $0) } }
-                Spacer(minLength: 0)
-                QuickActionRow(actions: quickActions)
-            }
-        }
-        .padding(.horizontal, 22)
-        .padding(.bottom, 16)
-    }
-}
-
 struct ActivityRow: View {
     let activity: Activity
     var onAction: ((ActivityAction) -> Void)?
@@ -171,24 +139,3 @@ struct ActivityRow: View {
     }
 }
 
-struct QuickActionRow: View {
-    let actions: [QuickAction]
-
-    var body: some View {
-        HStack(spacing: 10) {
-            ForEach(actions) { action in
-                Button { action.perform() } label: {
-                    VStack(spacing: 5) {
-                        Image(systemName: action.systemImage).font(.system(size: 16, weight: .medium))
-                        Text(action.title).font(.system(size: 10, weight: .medium)).lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .foregroundStyle(.white)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(action.title)
-            }
-        }
-    }
-}
