@@ -91,13 +91,32 @@ final class NowPlayingStore {
         }
     }
 
+    @ObservationIgnored private var probing = false
+    @ObservationIgnored private var lastProbe: Date = .distantPast
+
     /// Reads the current Automation permission for the player without ever showing a prompt.
+    /// The system call can block, so it runs off the main thread and is throttled.
     private func applyProbe(for source: NowPlayingSource) {
-        let probed = AutomationProbe.status(bundleID: source.bundleIdentifier)
-        Self.log.info("automation probe for \(source.appName, privacy: .public): \(String(describing: probed), privacy: .public)")
-        guard probed != .unknown, probed != automation else { return }
-        automation = probed
-        if probed == .granted { controlsBlocked = false }
+        guard !probing, Date().timeIntervalSince(lastProbe) > 20 else { return }
+        probing = true
+        lastProbe = Date()
+        let bundleID = source.bundleIdentifier
+        let name = source.appName
+        Task { [weak self] in
+            let probed = await Task.detached(priority: .utility) { AutomationProbe.status(bundleID: bundleID) }.value
+            guard let self else { return }
+            self.probing = false
+            Self.log.info("automation probe for \(name, privacy: .public): \(String(describing: probed), privacy: .public)")
+            guard probed != .unknown, probed != self.automation else { return }
+            self.automation = probed
+            if probed == .granted {
+                self.controlsBlocked = false
+                if let t = self.track {
+                    self.refreshPosition()
+                    self.loadArtwork(for: t, key: t.trackID ?? t.title)
+                }
+            }
+        }
     }
 
     private func apply(_ status: AppleScriptRunner.Status) {
@@ -205,7 +224,7 @@ final class LyricsStore {
 @MainActor
 /// Silent check of the macOS Automation (Apple Events) permission for a running app.
 enum AutomationProbe {
-    static func status(bundleID: String) -> AutomationStatus {
+    nonisolated static func status(bundleID: String) -> AutomationStatus {
         guard !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty else { return .unknown }
         let target = NSAppleEventDescriptor(bundleIdentifier: bundleID)
         guard let desc = target.aeDesc else { return .unknown }
