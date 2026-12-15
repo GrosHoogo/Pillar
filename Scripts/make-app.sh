@@ -1,6 +1,8 @@
 #!/bin/bash
 # Builds Pillar.app (ad-hoc signed, macOS only) into ./build.
 # Usage: Scripts/make-app.sh [debug|release]
+# Set PILLAR_SIGN_IDENTITY to a codesigning identity (e.g. "Apple Development: ...") so macOS privacy
+# permissions (Accessibility, Automation, Calendars) survive rebuilds. Defaults to ad-hoc ("-").
 set -euo pipefail
 CONFIG="${1:-release}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -13,5 +15,5 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$SCRATCH/$CONFIG/Pillar" "$APP/Contents/MacOS/Pillar"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 xattr -cr "$APP" 2>/dev/null || true
-codesign --force --sign - "$APP"
+codesign --force --sign "${PILLAR_SIGN_IDENTITY:--}" "$APP"
 echo "Built $APP"

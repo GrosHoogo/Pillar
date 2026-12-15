@@ -2,6 +2,7 @@ import ApplicationServices
 import AppKit
 import CoreAudio
 import PillarCore
+import os
 
 /// Optional: takes over the keyboard volume/mute keys so macOS' own HUD no longer appears.
 ///
@@ -25,16 +26,30 @@ final class VolumeKeysModule: NSObject, PillarModule {
     nonisolated static let soundUp = 0, soundDown = 1, mute = 7
     private static let step = 1.0 / 16.0
 
+    private var permissionWait: Task<Void, Never>?
+    private let log = Logger(subsystem: "app.pillar.Pillar", category: "volumekeys")
+
     func start(context: ModuleContext) {
         self.context = context
-        let trusted = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
-        guard trusted else {
-            context.presentNotice(IslandNotice(
-                title: "Accessibility permission needed", subtitle: "Allow Pillar in System Settings › Privacy & Security › Accessibility, then re-enable this module",
-                systemImage: "hand.raised.fill"))
-            return
+        if AXIsProcessTrusted() { installTap(); return }
+        // Ask once, then wait for the user to grant it and install the tap automatically.
+        _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+        context.presentNotice(IslandNotice(
+            title: "Accessibility permission needed",
+            subtitle: "Allow Pillar in System Settings › Privacy & Security › Accessibility",
+            systemImage: "hand.raised.fill"))
+        log.info("Waiting for Accessibility permission")
+        permissionWait = Task { [weak self] in
+            for _ in 0..<80 { // ~2 minutes
+                try? await Task.sleep(for: .milliseconds(1500))
+                guard !Task.isCancelled else { return }
+                if AXIsProcessTrusted() { self?.installTap(); return }
+            }
         }
-        let mask = CGEventMask(1 << 14) // NX_SYSDEFINED
+    }
+
+    private func installTap() {
+        guard tap == nil, let context else { return }
         let callback: CGEventTapCallBack = { _, type, event, refcon in
             guard let refcon else { return Unmanaged.passUnretained(event) }
             let module = Unmanaged<VolumeKeysModule>.fromOpaque(refcon).takeUnretainedValue()
@@ -55,8 +70,9 @@ final class VolumeKeysModule: NSObject, PillarModule {
             return nil // consume press and release
         }
         guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
-                                          eventsOfInterest: mask, callback: callback,
+                                          eventsOfInterest: CGEventMask(1 << 14), callback: callback,
                                           userInfo: Unmanaged.passUnretained(self).toOpaque()) else {
+            log.error("CGEvent.tapCreate failed despite Accessibility trust")
             context.presentNotice(IslandNotice(title: "Could not intercept volume keys", subtitle: "Check the Accessibility permission",
                                                systemImage: "exclamationmark.triangle.fill"))
             return
@@ -66,9 +82,13 @@ final class VolumeKeysModule: NSObject, PillarModule {
         source = src
         CFRunLoopAddSource(CFRunLoopGetMain(), src, .commonModes)
         CGEvent.tapEnable(tap: tap, enable: true)
+        log.info("Volume key tap installed")
+        context.presentNotice(IslandNotice(title: "Volume keys handled by Pillar", systemImage: "checkmark.circle.fill"))
     }
 
     func stop() {
+        permissionWait?.cancel()
+        permissionWait = nil
         if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
         if let source { CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes) }
         tap = nil
