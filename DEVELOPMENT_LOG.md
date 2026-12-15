@@ -1,0 +1,21 @@
+# Development Log
+
+## Session 1 — Milestone 1 (foundation) + start of Milestone 2
+Repository was empty; bootstrapped from scratch (macOS 14+, Swift 6 language mode).
+
+**Done:** package layout, activity model/manager, island state machine, geometry, settings store,
+floating panel, basic compact/expanded/notice views, menu bar, settings window, 23 unit tests, CI workflow,
+ARCHITECTURE/SECURITY docs.
+
+**Build/test:** `swift build` and `swift test` pass (23 tests, 0 failures).
+Launched the app: process idles at 0.0% CPU, panel present at notch position.
+
+**Known issues / notes**
+- Building inside `~/Desktop` fails at codesign (iCloud adds Finder metadata). Use
+  `swift test --scratch-path ~/.cache/pillar-build`.
+- No Xcode project yet (planned via XcodeGen) and no `.app` bundle script / Info.plist (`LSUIElement`).
+- Visual behaviour (hover, click, animations) not yet verified on screen; no UI tests.
+- Localization catalogs, onboarding, and all feature modules not started.
+
+**Next:** Info.plist/app bundle + XcodeGen project, UI verification, Now Playing, Battery/Volume HUDs,
+notifications, then Milestone 4.
