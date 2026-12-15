@@ -124,8 +124,7 @@ struct PaletteView: View {
             }
         }
         .frame(width: 640, height: 420, alignment: .top)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.12)))
+        .glass(in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .onAppear { focused = true }
         .onExitCommand { model.dismiss() }
     }

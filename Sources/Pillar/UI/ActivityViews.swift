@@ -129,7 +129,7 @@ struct ActivityRow: View {
                     Image(systemName: action.systemImage ?? "circle")
                         .font(.system(size: 12, weight: .semibold))
                         .frame(width: 26, height: 26)
-                        .background(.white.opacity(0.14), in: Circle())
+                        .glassCircle()
                         .foregroundStyle(action.isDestructive ? Color.red : .white)
                 }
                 .buttonStyle(.plain)

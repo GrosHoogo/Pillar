@@ -33,11 +33,18 @@ struct IslandView: View {
         let mode = viewModel.mode
         ZStack(alignment: .top) {
             IslandShape(bottomRadius: mode == .expanded ? 28 : 16)
-                .fill(.black)
+                .fill(mode == .expanded
+                      ? AnyShapeStyle(LinearGradient(colors: [.black, Color(white: 0.09)], startPoint: .top, endPoint: .bottom))
+                      : AnyShapeStyle(Color.black))
 
             content(for: mode)
                 .transition(.opacity)
                 .id(mode)
+        }
+        .overlay(alignment: .bottom) {
+            if mode == .expanded {
+                IslandShape(bottomRadius: 28).stroke(Color.white.opacity(0.10), lineWidth: 0.5)
+            }
         }
         .frame(width: viewModel.contentSize.width, height: viewModel.contentSize.height, alignment: .top)
         .clipShape(IslandShape(bottomRadius: mode == .expanded ? 28 : 16))

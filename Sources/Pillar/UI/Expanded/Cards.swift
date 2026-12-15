@@ -17,7 +17,7 @@ struct Card<Content: View>: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .glassCard(cornerRadius: 20)
         .foregroundStyle(.white)
     }
 }
@@ -33,7 +33,7 @@ struct CalendarCard: View {
                 Button("Allow calendar access") { store.requestAccess() }
                     .buttonStyle(.plain).font(.system(size: 11, weight: .semibold))
                     .padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(.white.opacity(0.14), in: Capsule())
+                    .glassCapsule()
             case .denied:
                 Text("Calendar access is off. Enable it in System Settings › Privacy & Security › Calendars.")
                     .font(.system(size: 10)).foregroundStyle(.white.opacity(0.55))
@@ -108,14 +108,14 @@ struct TimerCard: View {
     private func round(_ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 10, weight: .bold)).frame(width: 22, height: 22)
-                .background(.white.opacity(0.14), in: Circle())
+                .glassCircle()
         }.buttonStyle(.plain)
     }
 
     private func chip(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(.system(size: 11, weight: .semibold)).padding(.horizontal, 9).padding(.vertical, 4)
-                .background(.white.opacity(0.14), in: Capsule())
+                .glassCapsule()
         }.buttonStyle(.plain)
     }
 }

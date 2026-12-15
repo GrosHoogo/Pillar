@@ -46,7 +46,7 @@ struct ExpandedIslandView: View {
     }
 
     private var tabBar: some View {
-        HStack(spacing: 4) {
+        GlassGroup(spacing: 6) { HStack(spacing: 4) {
             ForEach(IslandTab.allCases) { tab in
                 let selected = viewModel.tab == tab
                 Button { withAnimation(Motion.content) { viewModel.tab = tab } } label: {
@@ -54,28 +54,28 @@ struct ExpandedIslandView: View {
                         Image(systemName: tab.symbol).font(.system(size: 12, weight: .semibold))
                         if selected { Text(tab.title).font(.system(size: 12, weight: .semibold)) }
                     }
-                    .padding(.horizontal, 9).frame(height: 24)
-                    .background(selected ? Color.white.opacity(0.18) : .clear, in: Capsule())
+                    .padding(.horizontal, 9).frame(height: 26)
+                    .modifier(TabBackground(selected: selected))
                     .foregroundStyle(selected ? .white : .white.opacity(0.6))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(tab.title))
             }
-        }
+        } }
     }
 
     private var actions: some View {
-        HStack(spacing: 6) {
+        GlassGroup(spacing: 8) { HStack(spacing: 6) {
             iconButton("magnifyingglass", "Search") { viewModel.openPalette() }
             iconButton("gearshape", "Settings") { viewModel.openSettings() }
             iconButton("chevron.up", "Collapse") { viewModel.collapse() }
-        }
+        } }
     }
 
     private func iconButton(_ symbol: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 11, weight: .semibold))
-                .frame(width: 24, height: 24).background(.white.opacity(0.12), in: Circle())
+                .frame(width: 26, height: 26).glassCircle()
                 .foregroundStyle(.white)
         }
         .buttonStyle(.plain)
@@ -174,5 +174,13 @@ struct ClipboardTab: View {
                 }
             }
         }
+    }
+}
+
+/// Selected tab gets a glass capsule; unselected tabs stay flat.
+private struct TabBackground: ViewModifier {
+    let selected: Bool
+    func body(content: Content) -> some View {
+        if selected { content.glassCapsule(tint: .white.opacity(0.12)) } else { content }
     }
 }
