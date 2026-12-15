@@ -147,8 +147,11 @@ struct MusicTab: View {
         let store = viewModel.nowPlaying
         if let track = store.track {
             HStack(spacing: 10) {
-                Card(title: "Now Playing", systemImage: "music.note") { NowPlayingCard(store: store, track: track, compact: true) }
-                    .frame(width: 300)
+                NowPlayingCard(store: store, track: track, layout: .large)
+                    .padding(16)
+                    .frame(width: 310)
+                    .frame(maxHeight: .infinity)
+                    .glassCard(cornerRadius: 20)
                 LyricsPanel(viewModel: viewModel, track: track)
             }
         } else {

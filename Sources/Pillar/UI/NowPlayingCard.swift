@@ -5,15 +5,34 @@ import SwiftUI
 struct NowPlayingCard: View {
     let store: NowPlayingStore
     let track: NowPlayingTrack
-    var compact = false
+    enum Layout { case wide, compact, large }
+    var layout: Layout = .wide
 
     @State private var scrubValue: Double?
 
     var body: some View {
         Group {
-            if compact { compactLayout } else { wideLayout }
+            switch layout {
+            case .wide: wideLayout
+            case .compact: compactLayout
+            case .large: largeLayout
+            }
         }
         .foregroundStyle(.white)
+    }
+
+    /// Tall player: big square artwork on top, then title, progress and large controls.
+    private var largeLayout: some View {
+        VStack(spacing: 10) {
+            artwork(size: nil)
+            VStack(spacing: 2) {
+                Text(track.title).font(.system(size: 17, weight: .bold)).lineLimit(1)
+                Text(track.artist).font(.system(size: 13)).foregroundStyle(.white.opacity(0.65)).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            progressSection
+            controls(spacing: 30, playSize: 30, sideSize: 20)
+        }
     }
 
     private var titles: some View {
@@ -26,7 +45,7 @@ struct NowPlayingCard: View {
     private var wideLayout: some View {
         VStack(spacing: 8) {
             HStack(spacing: 12) {
-                artwork
+                artwork(size: 52)
                 titles
                 Spacer(minLength: 0)
                 controls
@@ -37,23 +56,36 @@ struct NowPlayingCard: View {
 
     private var compactLayout: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) { artwork; titles }
+            HStack(spacing: 10) { artwork(size: 52); titles }
             HStack { Spacer(minLength: 0); controls; Spacer(minLength: 0) }
             progressSection
         }
     }
 
-    private var artwork: some View {
-        Group {
+    /// Album art. `size == nil` fills the available space as a square (large layout).
+    @ViewBuilder
+    private func artwork(size: CGFloat?) -> some View {
+        let radius: CGFloat = size == nil ? 16 : 10
+        let art = Group {
             if let image = store.artwork {
                 Image(nsImage: image).resizable().scaledToFill()
             } else {
-                ZStack { Color.white.opacity(0.1); Image(systemName: "music.note").foregroundStyle(.white.opacity(0.5)) }
+                ZStack { Color.white.opacity(0.1); Image(systemName: "music.note").font(.system(size: size == nil ? 40 : 18)).foregroundStyle(.white.opacity(0.5)) }
             }
         }
-        .frame(width: 52, height: 52)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .scaleEffect(track.isPlaying ? 1 : 0.92)
+        Group {
+            if let size {
+                art.frame(width: size, height: size)
+            } else {
+                // A square that takes the largest size the space allows.
+                Color.clear.aspectRatio(1, contentMode: .fit)
+                    .overlay(art)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .shadow(color: .black.opacity(size == nil ? 0.35 : 0), radius: 12, y: 6)
+        .scaleEffect(track.isPlaying ? 1 : 0.94)
         .animation(Motion.content, value: track.isPlaying)
         .gesture(DragGesture(minimumDistance: 20).onEnded { value in
             if value.translation.width < -40 { store.send(.next) }
@@ -62,11 +94,13 @@ struct NowPlayingCard: View {
         .accessibilityLabel("Album artwork. Swipe to change track.")
     }
 
-    private var controls: some View {
-        HStack(spacing: 14) {
-            button("backward.fill", "Previous") { store.send(.previous) }
-            button(track.isPlaying ? "pause.fill" : "play.fill", track.isPlaying ? "Pause" : "Play", size: 20) { store.send(.playPause) }
-            button("forward.fill", "Next") { store.send(.next) }
+    private var controls: some View { controls(spacing: 14, playSize: 20, sideSize: 15) }
+
+    private func controls(spacing: CGFloat, playSize: CGFloat, sideSize: CGFloat) -> some View {
+        HStack(spacing: spacing) {
+            button("backward.fill", "Previous", size: sideSize) { store.send(.previous) }
+            button(track.isPlaying ? "pause.fill" : "play.fill", track.isPlaying ? "Pause" : "Play", size: playSize) { store.send(.playPause) }
+            button("forward.fill", "Next", size: sideSize) { store.send(.next) }
         }
         .disabled(store.automation == .denied)
     }

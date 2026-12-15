@@ -182,6 +182,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             viewModel.settingsChanged()
             if let t = flag("--tab").flatMap(IslandTab.init(rawValue:)) { viewModel.tab = t }
+            if args.contains("--fake-track") {
+                // Clearly fake sample track for layout checks (debug aid only).
+                viewModel.nowPlaying.update(track: NowPlayingTrack(source: .spotify, title: "Move Your Feet", artist: "Junior Senior",
+                                                                   duration: 181, state: .playing, position: 34))
+            }
             if let step = flag("--onboarding").flatMap(Int.init) { viewModel.startOnboarding(); viewModel.onboardingStep = step }
             viewModel.expandIfNeeded()
             Task { @MainActor in
