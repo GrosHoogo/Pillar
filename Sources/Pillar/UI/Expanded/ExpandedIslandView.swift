@@ -29,8 +29,9 @@ struct ExpandedIslandView: View {
     let viewModel: IslandViewModel
 
     var body: some View {
-        let headerHeight = viewModel.notch?.height ?? IslandGeometry.virtualNotch.height
-        let notchWidth = viewModel.notch?.width ?? IslandGeometry.virtualNotch.width
+        let layout = viewModel.layoutNotch
+        let headerHeight = layout?.height ?? IslandGeometry.virtualNotch.height
+        let notchWidth = viewModel.isPill ? 16 : (layout?.width ?? IslandGeometry.virtualNotch.width)
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 tabBar.frame(maxWidth: .infinity, alignment: .leading)
@@ -231,7 +232,8 @@ struct ActivityTab: View {
 /// Selected tab gets a glass capsule; unselected tabs stay flat.
 private struct TabBackground: ViewModifier {
     let selected: Bool
+    @Environment(\.themePalette) private var palette
     func body(content: Content) -> some View {
-        if selected { content.glassCapsule(tint: .white.opacity(0.18), interactive: false) } else { content }
+        if selected { content.glassCapsule(tint: palette.accent.opacity(0.22), interactive: false) } else { content }
     }
 }

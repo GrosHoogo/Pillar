@@ -61,7 +61,8 @@ final class IslandWindowController {
         let frame = IslandGeometry.frame(
             for: viewModel.windowSize,
             in: screen.frame,
-            horizontalOffset: CGFloat(viewModel.settingsStore.settings.horizontalOffset))
+            horizontalOffset: CGFloat(viewModel.settingsStore.settings.horizontalOffset),
+            topMargin: viewModel.topMargin)
         panel.setFrame(frame, display: true)
         panel.orderFrontRegardless()
     }

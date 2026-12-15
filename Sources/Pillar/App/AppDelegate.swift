@@ -166,13 +166,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let days = (0..<4).map { WeatherForecast.Day(date: now.addingTimeInterval(Double($0) * 86400), code: [3, 61, 0, 2][$0], high: 12 - Double($0), low: 5) }
             viewModel.weather.debugShow(WeatherForecast(temperature: 9, code: 3, isDay: true, high: 12, low: 5, hours: hours, days: days, timeZone: tz), place: "Sample city")
             viewModel.claudeUsage.reload()
+            // Optional: --style notch|pill  --theme <name>  --lang en|fr  --tab <home|music|activity|clipboard|settings>
+            func flag(_ name: String) -> String? { args.firstIndex(of: name).flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil } }
+            settings.update {
+                if let v = flag("--style").flatMap(IslandStyle.init(rawValue:)) { $0.islandStyle = v }
+                if let v = flag("--theme").flatMap(IslandTheme.init(rawValue:)) { $0.theme = v }
+                if let v = flag("--lang") { $0.language = v == "fr" ? .french : .english }
+            }
+            viewModel.settingsChanged()
+            if let t = flag("--tab").flatMap(IslandTab.init(rawValue:)) { viewModel.tab = t }
+            viewModel.expandIfNeeded()
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(2))
-                let size = IslandGeometry.size(for: .expanded, notch: CGSize(width: 179, height: 32))
-                let view = ExpandedIslandView(viewModel: viewModel)
+                let size = viewModel.windowSize
+                let view = IslandView(viewModel: viewModel)
                     .frame(width: size.width, height: size.height, alignment: .top)
-                    .background(IslandShape(bottomRadius: 28).fill(Color.black))
-                    .environment(\.colorScheme, .dark)
                 let renderer = ImageRenderer(content: view)
                 renderer.scale = 2
                 if let img = renderer.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {

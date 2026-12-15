@@ -175,12 +175,13 @@ struct MediaBannerView: View {
 /// Slim progress bar: light fill on a dim track.
 struct ThinProgress: View {
     let level: Double
+    @Environment(\.themePalette) private var palette
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(.white.opacity(0.22))
-                Capsule().fill(.white.opacity(0.85)).frame(width: max(geo.size.width * level, 4))
+                Capsule().fill(palette.accent.opacity(0.9)).frame(width: max(geo.size.width * level, 4))
             }
         }
         .frame(height: 4)

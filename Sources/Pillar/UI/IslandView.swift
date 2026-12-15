@@ -1,26 +1,38 @@
 import PillarCore
 import SwiftUI
 
-/// Black island silhouette: flat top (merges with the notch/menu bar), rounded bottom corners.
+/// Island silhouette. Notch style: flat top that merges with the notch/menu bar. Pill style: all corners rounded.
 struct IslandShape: Shape {
     var bottomRadius: CGFloat
+    var topRadius: CGFloat = 0
 
-    var animatableData: CGFloat {
-        get { bottomRadius }
-        set { bottomRadius = newValue }
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(bottomRadius, topRadius) }
+        set { bottomRadius = newValue.first; topRadius = newValue.second }
     }
 
     func path(in rect: CGRect) -> Path {
-        let r = min(bottomRadius, rect.height / 2, rect.width / 2)
+        let limit = min(rect.height / 2, rect.width / 2)
+        let b = min(bottomRadius, limit)
+        let t = min(topRadius, limit)
         var p = Path()
-        p.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
-        p.addArc(center: CGPoint(x: rect.maxX - r, y: rect.maxY - r), radius: r,
+        p.move(to: CGPoint(x: rect.minX + t, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX - t, y: rect.minY))
+        if t > 0 {
+            p.addArc(center: CGPoint(x: rect.maxX - t, y: rect.minY + t), radius: t,
+                     startAngle: .degrees(-90), endAngle: .degrees(0), clockwise: false)
+        }
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - b))
+        p.addArc(center: CGPoint(x: rect.maxX - b, y: rect.maxY - b), radius: b,
                  startAngle: .degrees(0), endAngle: .degrees(90), clockwise: false)
-        p.addLine(to: CGPoint(x: rect.minX + r, y: rect.maxY))
-        p.addArc(center: CGPoint(x: rect.minX + r, y: rect.maxY - r), radius: r,
+        p.addLine(to: CGPoint(x: rect.minX + b, y: rect.maxY))
+        p.addArc(center: CGPoint(x: rect.minX + b, y: rect.maxY - b), radius: b,
                  startAngle: .degrees(90), endAngle: .degrees(180), clockwise: false)
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + t))
+        if t > 0 {
+            p.addArc(center: CGPoint(x: rect.minX + t, y: rect.minY + t), radius: t,
+                     startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+        }
         p.closeSubpath()
         return p
     }
@@ -31,11 +43,13 @@ struct IslandView: View {
 
     var body: some View {
         let mode = viewModel.mode
+        let palette = ThemePalette(viewModel.theme)
+        let shape = silhouette(for: mode)
         ZStack(alignment: .top) {
-            IslandShape(bottomRadius: mode == .expanded ? 28 : 16)
+            shape
                 .fill(mode == .expanded
-                      ? AnyShapeStyle(LinearGradient(colors: [.black, Color(white: 0.09)], startPoint: .top, endPoint: .bottom))
-                      : AnyShapeStyle(Color.black))
+                      ? AnyShapeStyle(LinearGradient(colors: [palette.top, palette.bottom], startPoint: .top, endPoint: .bottom))
+                      : AnyShapeStyle(palette.top))
 
             content(for: mode)
                 .transition(.opacity)
@@ -43,15 +57,27 @@ struct IslandView: View {
         }
         .overlay(alignment: .bottom) {
             if mode == .expanded {
-                IslandShape(bottomRadius: 28).stroke(Color.white.opacity(0.10), lineWidth: 0.5)
+                silhouette(for: mode).stroke(Color.white.opacity(0.10), lineWidth: 0.5)
             }
         }
         .frame(width: viewModel.contentSize.width, height: viewModel.contentSize.height, alignment: .top)
-        .clipShape(IslandShape(bottomRadius: mode == .expanded ? 28 : 16))
+        .clipShape(shape)
         .contentShape(Rectangle())
         .animation(Motion.content, value: mode)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .preferredColorScheme(.dark)
+        .environment(\.themePalette, palette)
+        .environment(\.locale, L10n.locale)
+        .id(viewModel.languageCode)
+    }
+
+    /// Notch style keeps a flat top; pill style rounds every corner.
+    private func silhouette(for mode: IslandMode) -> IslandShape {
+        if viewModel.isPill {
+            let r: CGFloat = mode == .expanded ? 30 : (mode == .idle ? 12 : 18)
+            return IslandShape(bottomRadius: r, topRadius: r)
+        }
+        return IslandShape(bottomRadius: mode == .expanded ? 28 : 16)
     }
 
     @ViewBuilder
@@ -60,11 +86,11 @@ struct IslandView: View {
         case .idle:
             Color.clear
         case .compact, .multiActivity:
-            CompactActivityView(activities: viewModel.activities.activities, notch: viewModel.notch, nowPlaying: viewModel.nowPlaying)
+            CompactActivityView(activities: viewModel.activities.activities, notch: viewModel.layoutNotch, nowPlaying: viewModel.nowPlaying)
         case .notification:
-            if let notice = viewModel.notice { NoticeView(notice: notice, notch: viewModel.notch) }
+            if let notice = viewModel.notice { NoticeView(notice: notice, notch: viewModel.layoutNotch) }
         case .media:
-            MediaBannerView(store: viewModel.nowPlaying, notch: viewModel.notch)
+            MediaBannerView(store: viewModel.nowPlaying, notch: viewModel.layoutNotch)
         case .expanded:
             ExpandedIslandView(viewModel: viewModel)
         }

@@ -67,7 +67,7 @@ final class IslandViewModel {
         self.activities = activities
         self.settingsStore = settingsStore
         machine = IslandStateMachine(hoverExpands: settingsStore.settings.hoverToExpand)
-        let size = IslandGeometry.size(for: .idle, notch: nil, scale: settingsStore.settings.sizeScale)
+        let size = IslandGeometry.size(for: .idle, notch: nil, scale: settingsStore.settings.sizeScale, style: .notch)
         contentSize = size
         windowSize = size
         nowPlaying.onAvailabilityChanged = { [weak self] in self?.send(.mediaAvailabilityChanged($0)) }
@@ -78,6 +78,17 @@ final class IslandViewModel {
         }
     }
 
+    /// Silhouette in use, after resolving "Automatic" against the current display.
+    var style: IslandGeometry.ResolvedStyle { IslandGeometry.resolve(settingsStore.settings.islandStyle, notch: notch) }
+    var isPill: Bool { style == .pill }
+    /// Notch used by the layouts: the hardware one, or the pill's own core.
+    var layoutNotch: CGSize? { isPill ? IslandGeometry.pillCore : notch }
+    /// Gap between the top of the screen and the island.
+    var topMargin: CGFloat { IslandGeometry.topMargin(style: style, notch: notch) }
+    var theme: IslandTheme { settingsStore.settings.theme }
+    /// Observable copy of the language code so every view re-renders when it changes.
+    private(set) var languageCode = "en"
+
     var mode: IslandMode { machine.state.destination }
     var scale: CGFloat { CGFloat(settingsStore.settings.sizeScale) }
 
@@ -87,6 +98,8 @@ final class IslandViewModel {
     }
 
     func settingsChanged() {
+        languageCode = settingsStore.settings.language.resolvedCode()
+        L10n.setLanguage(languageCode)
         machine.hoverExpands = settingsStore.settings.hoverToExpand
         nowPlaying.refreshLyricsSetting()
         syncState()
@@ -229,7 +242,7 @@ final class IslandViewModel {
     }
 
     private func applyLayout(animated: Bool) {
-        let target = IslandGeometry.size(for: mode, notch: notch, scale: scale)
+        let target = IslandGeometry.size(for: mode, notch: notch, scale: scale, style: style)
         guard target != contentSize || target != windowSize else { return }
         shrinkTask?.cancel()
 
@@ -245,7 +258,7 @@ final class IslandViewModel {
             shrinkTask = Task { [weak self] in
                 try? await Task.sleep(for: animated ? Self.transitionDuration + .milliseconds(80) : .zero)
                 guard !Task.isCancelled, let self else { return }
-                self.windowSize = IslandGeometry.size(for: self.mode, notch: self.notch, scale: self.scale)
+                self.windowSize = IslandGeometry.size(for: self.mode, notch: self.notch, scale: self.scale, style: self.style)
                 self.onWindowSizeChanged?()
             }
         }
