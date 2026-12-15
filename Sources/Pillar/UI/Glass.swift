@@ -5,11 +5,17 @@ import SwiftUI
 extension View {
     @ViewBuilder
     func glass<S: Shape>(in shape: S, tint: Color? = nil, interactive: Bool = false) -> some View {
+        #if compiler(>=6.2)
+        // The Liquid Glass APIs only exist in the macOS 26 SDK (Xcode 26 = Swift 6.2). Older toolchains,
+        // e.g. CI images with Xcode 16, compile the fallback only.
         if #available(macOS 26, *) {
             self.glassEffect(glassStyle(tint: tint, interactive: interactive), in: shape)
         } else {
             self.modifier(FallbackGlass(shape: shape, tint: tint))
         }
+        #else
+        self.modifier(FallbackGlass(shape: shape, tint: tint))
+        #endif
     }
 
     func glassCard(cornerRadius: CGFloat = 18) -> some View {
@@ -25,6 +31,7 @@ extension View {
     }
 }
 
+#if compiler(>=6.2)
 @available(macOS 26, *)
 private func glassStyle(tint: Color?, interactive: Bool) -> Glass {
     var style = Glass.regular
@@ -32,6 +39,7 @@ private func glassStyle(tint: Color?, interactive: Bool) -> Glass {
     if interactive { style = style.interactive() }
     return style
 }
+#endif
 
 /// Lets nearby glass shapes blend and morph together (macOS 26+); a plain container otherwise.
 struct GlassGroup<Content: View>: View {
@@ -39,11 +47,15 @@ struct GlassGroup<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
+        #if compiler(>=6.2)
         if #available(macOS 26, *) {
             GlassEffectContainer(spacing: spacing) { content }
         } else {
             content
         }
+        #else
+        content
+        #endif
     }
 }
 
