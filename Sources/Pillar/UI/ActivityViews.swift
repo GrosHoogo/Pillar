@@ -109,6 +109,7 @@ struct GaugeBar: View {
 struct ExpandedView: View {
     let activities: [Activity]
     let nowPlaying: NowPlayingStore
+    let onAction: (Activity, ActivityAction) -> Void
     let topInset: CGFloat
 
     var body: some View {
@@ -117,7 +118,7 @@ struct ExpandedView: View {
             Spacer().frame(height: max(topInset, 28) - 8)
             if let track = nowPlaying.track {
                 NowPlayingCard(store: nowPlaying, track: track)
-                ForEach(others.prefix(2)) { ActivityRow(activity: $0) }
+                ForEach(others.prefix(2)) { a in ActivityRow(activity: a) { onAction(a, $0) } }
                 Spacer(minLength: 0)
             } else if others.isEmpty {
                 VStack(spacing: 6) {
@@ -127,7 +128,7 @@ struct ExpandedView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ForEach(others.prefix(4)) { ActivityRow(activity: $0) }
+                ForEach(others.prefix(4)) { a in ActivityRow(activity: a) { onAction(a, $0) } }
                 Spacer(minLength: 0)
             }
         }
@@ -138,6 +139,7 @@ struct ExpandedView: View {
 
 struct ActivityRow: View {
     let activity: Activity
+    var onAction: ((ActivityAction) -> Void)?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -149,9 +151,20 @@ struct ActivityRow: View {
                 }
             }
             Spacer(minLength: 0)
-            if let p = activity.progress {
+            if let p = activity.progress, activity.actions.isEmpty {
                 Text(p, format: .percent.precision(.fractionLength(0)))
                     .font(.system(size: 12, weight: .medium).monospacedDigit()).foregroundStyle(.white.opacity(0.75))
+            }
+            ForEach(activity.actions) { action in
+                Button { onAction?(action) } label: {
+                    Image(systemName: action.systemImage ?? "circle")
+                        .font(.system(size: 12, weight: .semibold))
+                        .frame(width: 26, height: 26)
+                        .background(.white.opacity(0.14), in: Circle())
+                        .foregroundStyle(action.isDestructive ? Color.red : .white)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(action.title)
             }
         }
     }

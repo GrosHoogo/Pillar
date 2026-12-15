@@ -48,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         registry.register(BatteryModule())
         registry.register(VolumeModule())
         registry.register(NowPlayingModule(store: nowPlaying))
+        registry.register(TimerModule())
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
