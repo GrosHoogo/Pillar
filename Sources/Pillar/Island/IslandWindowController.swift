@@ -15,6 +15,7 @@ final class IslandWindowController {
         panel = IslandPanel(frame: CGRect(origin: .zero, size: viewModel.windowSize))
         let host = IslandHostingView(rootView: IslandView(viewModel: viewModel))
         host.onHoverChanged = { [weak viewModel] inside in viewModel?.pointerChanged(inside: inside) }
+        host.onDoubleClick = { [weak viewModel] in viewModel?.expandIfNeeded() }
         panel.contentView = host
 
         viewModel.onWindowSizeChanged = { [weak self] in self?.reposition() }
@@ -32,6 +33,8 @@ final class IslandWindowController {
         screenParametersChanged()
         panel.orderFrontRegardless()
     }
+
+    var panelContentView: NSView? { panel.contentView }
 
     /// Removes event monitors and hides the panel. Call before releasing the controller.
     func tearDown() {

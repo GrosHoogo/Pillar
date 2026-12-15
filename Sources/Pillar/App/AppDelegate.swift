@@ -42,6 +42,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setUpPalette()
         menuBar = MenuBarController(delegate: self)
         log.info("Pillar launched")
+        #if DEBUG
+        runSnapshotIfRequested()
+        #endif
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -114,6 +117,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func toggleIsland() { viewModel.toggleExpanded() }
 
     #if DEBUG
+    /// `Pillar --snapshot <dir>` renders the settings window and the expanded island to PNGs and exits.
+    /// Uses the view's own drawing, so it needs no screen-recording permission.
+    private func runSnapshotIfRequested() {
+        let args = CommandLine.arguments
+        guard let i = args.firstIndex(of: "--snapshot"), args.indices.contains(i + 1) else { return }
+        let dir = URL(fileURLWithPath: args[i + 1], isDirectory: true)
+        Task { @MainActor in
+            showSettings()
+            viewModel.toggleExpanded()
+            try? await Task.sleep(for: .seconds(1.5))
+            let png = { (view: NSView?, name: String) in Self.writePNG(view, to: dir.appendingPathComponent(name)) }
+            png(settingsWindow?.contentView, "settings.png")
+            png(windowController?.panelContentView, "island.png")
+            NSApp.terminate(nil)
+        }
+    }
+
+    private static func writePNG(_ view: NSView?, to url: URL) {
+        guard let view, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        try? rep.representation(using: .png, properties: [:])?.write(to: url)
+    }
+
     /// Development aid: starts a clearly-labelled test activity to exercise the island.
     func startTestActivity() {
         let id = UUID().uuidString

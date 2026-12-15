@@ -32,6 +32,7 @@ final class IslandPanel: NSPanel {
 /// Hosting view that reports pointer enter/exit even while the app is inactive.
 final class IslandHostingView<Content: View>: NSHostingView<Content> {
     var onHoverChanged: ((Bool) -> Void)?
+    var onDoubleClick: (() -> Void)?
 
     required init(rootView: Content) {
         super.init(rootView: rootView)
@@ -52,5 +53,9 @@ final class IslandHostingView<Content: View>: NSHostingView<Content> {
 
     override func mouseEntered(with event: NSEvent) { onHoverChanged?(true) }
     override func mouseExited(with event: NSEvent) { onHoverChanged?(false) }
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount == 2 { onDoubleClick?() }
+        super.mouseDown(with: event)
+    }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }

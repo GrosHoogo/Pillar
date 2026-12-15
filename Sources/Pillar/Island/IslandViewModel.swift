@@ -74,6 +74,8 @@ final class IslandViewModel {
 
     func toggleExpanded() { send(.toggleExpanded) }
     func collapse() { send(.collapse) }
+    /// Double-click opens the big island; it never toggles it closed (click outside does that).
+    func expandIfNeeded() { if mode != .expanded { send(.toggleExpanded) } }
 
     /// Presents a transient banner (used by feature modules such as notifications).
     func presentNotice(_ notice: IslandNotice, duration: Duration = .seconds(2.5)) {
