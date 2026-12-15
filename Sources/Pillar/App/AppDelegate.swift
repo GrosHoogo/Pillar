@@ -44,6 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Single place where feature modules are registered.
     private func registerModules() {
+        registry.register(BatteryModule())
+        registry.register(VolumeModule())
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
