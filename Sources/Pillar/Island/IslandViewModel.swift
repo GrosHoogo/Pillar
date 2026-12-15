@@ -20,6 +20,13 @@ final class IslandViewModel {
     let timers: TimerEngine
     let calendar = CalendarStore()
     let system = SystemStatsSampler()
+    let weather = WeatherStore()
+    let claudeUsage = ClaudeUsageLoader()
+    let keepAwake = KeepAwake()
+    /// When on, clicking outside no longer collapses the island.
+    var keepOpen = false
+    private(set) var micMuted: Bool?
+    private(set) var outputMuted = false
     let clipboard: ClipboardStore
     var clipboardEnabled: () -> Bool = { false }
     var copyClipboardItem: (ClipboardItem) -> Void = { _ in }
@@ -92,8 +99,37 @@ final class IslandViewModel {
         }
     }
 
+    func refreshQuickToggles() {
+        micMuted = MicrophoneControl.isMuted()
+        outputMuted = OutputVolume.read()?.muted ?? false
+    }
+
+    func toggleMicrophone() {
+        guard let muted = micMuted else {
+            presentNotice(IslandNotice(title: "This microphone can't be muted", systemImage: "mic.slash"))
+            return
+        }
+        MicrophoneControl.setMuted(!muted)
+        refreshQuickToggles()
+    }
+
+    func toggleOutputMute() {
+        OutputVolume.setMuted(!outputMuted)
+        refreshQuickToggles()
+    }
+
+    func toggleKeepAwake() {
+        if keepAwake.toggle() {
+            activities.upsert(Activity(id: "keepawake", title: "Keep Awake", subtitle: "Your Mac won't sleep",
+                                       iconSystemName: "cup.and.saucer.fill", priority: .low))
+        } else {
+            _ = activities.end(id: "keepawake")
+        }
+    }
+
     func toggleExpanded() { send(.toggleExpanded) }
-    func collapse() { send(.collapse) }
+    func collapse() { if !keepOpen { send(.collapse) } }
+    func forceCollapse() { keepOpen = false; send(.collapse) }
     /// Double-click opens the big island; it never toggles it closed (click outside does that).
     func expandIfNeeded() { if mode != .expanded { send(.toggleExpanded) } }
 
@@ -129,7 +165,12 @@ final class IslandViewModel {
     }
 
     private func syncState() {
-        if mode == .expanded { system.start(); calendar.reload() } else { system.stop() }
+        if mode == .expanded {
+            system.start(); calendar.reload(); weather.refreshIfNeeded(); claudeUsage.reloadIfStale()
+            refreshQuickToggles()
+        } else {
+            system.stop()
+        }
         applyLayout(animated: true)
         guard machine.state.isTransitioning else { return }
         transitionTask?.cancel()

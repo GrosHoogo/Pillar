@@ -140,6 +140,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         viewModel.copyClipboardItem = { [weak self] in self?.clipboard.copyAgain($0) }
         viewModel.startTimer = { [weak self] in self?.startTimer(minutes: $0) }
         viewModel.startFocus = { [weak self] in self?.startFocus() }
+        viewModel.weather.isEnabled = { [weak self] in self?.settings.settings.weatherEnabled == true }
+        viewModel.weather.setEnabled = { [weak self] on in self?.settings.update { $0.weatherEnabled = on } }
         viewModel.openPalette = { [weak self] in self?.viewModel.collapse(); self?.palette.show() }
         viewModel.openSettings = { [weak self] in self?.viewModel.collapse(); self?.showSettings() }
         if !palette.isHotKeyRegistered { log.warning("Could not register ⌃⌥K (already in use?)") }
@@ -152,6 +154,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Uses the view's own drawing, so it needs no screen-recording permission.
     private func runSnapshotIfRequested() {
         let args = CommandLine.arguments
+        if let h = args.firstIndex(of: "--snapshot-home"), args.indices.contains(h + 1) {
+            // Layout check with clearly fake weather data; the Claude card loads your real local logs.
+            let tz = TimeZone.current, now = Date()
+            let hours = (0..<4).map { WeatherForecast.Hour(time: now.addingTimeInterval(Double($0) * 3600), temperature: 8 + Double($0), code: [3, 61, 61, 0][$0], isDay: true) }
+            let days = (0..<4).map { WeatherForecast.Day(date: now.addingTimeInterval(Double($0) * 86400), code: [3, 61, 0, 2][$0], high: 12 - Double($0), low: 5) }
+            viewModel.weather.debugShow(WeatherForecast(temperature: 9, code: 3, isDay: true, high: 12, low: 5, hours: hours, days: days, timeZone: tz), place: "Sample city")
+            viewModel.claudeUsage.reload()
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                let size = IslandGeometry.size(for: .expanded, notch: CGSize(width: 179, height: 32))
+                let view = ExpandedIslandView(viewModel: viewModel)
+                    .frame(width: size.width, height: size.height, alignment: .top)
+                    .background(IslandShape(bottomRadius: 28).fill(Color.black))
+                    .environment(\.colorScheme, .dark)
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 2
+                if let img = renderer.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {
+                    try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: args[h + 1]))
+                }
+                NSApp.terminate(nil)
+            }
+            return
+        }
         if let m = args.firstIndex(of: "--snapshot-media"), args.indices.contains(m + 1) {
             // Renders the hover media card with a clearly fake sample track (debug aid only).
             let store = NowPlayingStore()

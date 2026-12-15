@@ -10,6 +10,12 @@ final class ClaudeUsageLoader {
     private(set) var phase: Phase = .idle
     private(set) var lastUpdated: Date?
 
+    /// Reloads only if the data is older than a minute (the island opens often).
+    func reloadIfStale() {
+        if let t = lastUpdated, Date().timeIntervalSince(t) < 60 { return }
+        reload()
+    }
+
     func reload() {
         guard phase != .loading else { return }
         phase = .loading

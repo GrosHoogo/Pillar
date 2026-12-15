@@ -10,8 +10,8 @@ struct Card<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: systemImage)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.75))
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.8))
             content
             Spacer(minLength: 0)
         }
@@ -125,8 +125,7 @@ struct SystemCard: View {
 
     var body: some View {
         Card(title: "System", systemImage: "gauge.with.dots.needle.67percent") {
-            Spacer(minLength: 0)
-            Sparkline(values: sampler.cpuHistory).frame(height: 34)
+            Sparkline(values: sampler.cpuHistory).frame(height: 26)
             HStack(spacing: 16) {
                 ring("CPU", sampler.cpu, tint: .orange, detail: nil)
                 ring("Memory", sampler.memoryFraction, tint: .purple,

@@ -22,13 +22,15 @@ public struct PillarSettings: Codable, Equatable, Sendable {
     public var onboardingCompleted = false
     /// Fetch synced lyrics from lrclib.net (sends artist/title/album/duration of the current track). Off by default.
     public var showLyrics = false
+    /// Weather card: uses your approximate location and open-meteo.com. Off by default.
+    public var weatherEnabled = false
     /// Explicit per-module choices (module id → enabled). Missing ids use the module default.
     public var moduleOverrides: [String: Bool] = [:]
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case hoverToExpand, autoCollapseDelay, display, sizeScale, horizontalOffset, onboardingCompleted, moduleOverrides, showLyrics
+        case hoverToExpand, autoCollapseDelay, display, sizeScale, horizontalOffset, onboardingCompleted, moduleOverrides, showLyrics, weatherEnabled
     }
 
     public init(from decoder: Decoder) throws {
@@ -41,6 +43,7 @@ public struct PillarSettings: Codable, Equatable, Sendable {
         horizontalOffset = try c.decodeIfPresent(Double.self, forKey: .horizontalOffset) ?? d.horizontalOffset
         onboardingCompleted = try c.decodeIfPresent(Bool.self, forKey: .onboardingCompleted) ?? d.onboardingCompleted
         showLyrics = try c.decodeIfPresent(Bool.self, forKey: .showLyrics) ?? d.showLyrics
+        weatherEnabled = try c.decodeIfPresent(Bool.self, forKey: .weatherEnabled) ?? d.weatherEnabled
         moduleOverrides = try c.decodeIfPresent([String: Bool].self, forKey: .moduleOverrides) ?? d.moduleOverrides
     }
 }

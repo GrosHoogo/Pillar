@@ -15,6 +15,7 @@
     <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
     <key>LSUIElement</key><true/>
     <key>NSAppleEventsUsageDescription</key><string>Pillar controls Music and Spotify playback (play, pause, skip, seek) and reads album artwork only when you use the Now Playing controls.</string>
+    <key>NSLocationWhenInUseUsageDescription</key><string>Pillar uses your approximate location only if you turn on the weather card. Coordinates are rounded to about 1 km and sent to open-meteo.com.</string>
     <key>NSCalendarsFullAccessUsageDescription</key><string>Pillar shows your upcoming events and the progress of the current one on the island. Events stay on your Mac.</string>
     <key>NSHighResolutionCapable</key><true/>
 </dict>

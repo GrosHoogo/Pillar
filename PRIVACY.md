@@ -13,3 +13,5 @@ Pillar is local-first. There is no account, no analytics and no telemetry.
 | Command palette | installed app names, optional `commands.json` | opens a web search only when you pick one |
 
 Permissions are requested only when you use the feature that needs them. API tokens live in the Keychain.
+
+**Weather (opt-in, off by default):** uses CoreLocation once when the island opens (at most every 20 minutes) and sends your coordinates, rounded to about 1 km, to open-meteo.com. The city name comes from Apple's geocoder.

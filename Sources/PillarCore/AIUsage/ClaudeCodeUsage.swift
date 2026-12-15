@@ -58,6 +58,17 @@ public struct UsageSummary: Equatable, Sendable {
     public var days: [Day] = []
     public var byModel: [String: TokenUsage] = [:]
     public var recordCount = 0
+    /// The 5-hour usage window containing the latest activity, if it is still running.
+    public var block: SessionBlock?
+}
+
+/// An estimated 5-hour usage window, reconstructed from local logs (start rounded down to the hour).
+/// Anthropic does not publish how windows are computed, so callers must label this an estimate.
+public struct SessionBlock: Equatable, Sendable {
+    public static let length: TimeInterval = 5 * 3600
+    public var start: Date
+    public var usage: TokenUsage
+    public var end: Date { start.addingTimeInterval(Self.length) }
 }
 
 public enum UsageAggregator {
@@ -68,9 +79,11 @@ public enum UsageAggregator {
         let today = calendar.startOfDay(for: now)
         let weekStart = calendar.date(byAdding: .day, value: -6, to: today)!
         var perDay: [Date: TokenUsage] = [:]
+        var unique: [UsageRecord] = []
         for r in records {
             if let k = r.key, !seen.insert(k).inserted { continue }
             summary.recordCount += 1
+            unique.append(r)
             let day = calendar.startOfDay(for: r.date)
             guard day >= weekStart, day <= today else { continue }
             perDay[day, default: TokenUsage()] = perDay[day, default: TokenUsage()] + r.usage
@@ -82,6 +95,25 @@ public enum UsageAggregator {
             let d = calendar.date(byAdding: .day, value: -6 + offset, to: today)!
             return .init(day: d, usage: perDay[d] ?? TokenUsage())
         }
+        summary.block = currentBlock(unique, now: now, calendar: calendar)
         return summary
+    }
+}
+
+extension UsageAggregator {
+    /// Groups records into 5-hour windows (a new window starts at the first record after the previous one
+    /// ended) and returns the one that is still open at `now`.
+    public static func currentBlock(_ records: [UsageRecord], now: Date = Date(), calendar: Calendar = .current) -> SessionBlock? {
+        var current: SessionBlock?
+        for r in records.sorted(by: { $0.date < $1.date }) {
+            if let c = current, r.date < c.end {
+                current?.usage = c.usage + r.usage
+            } else {
+                let hour = calendar.dateInterval(of: .hour, for: r.date)?.start ?? r.date
+                current = SessionBlock(start: hour, usage: r.usage)
+            }
+        }
+        guard let block = current, now < block.end else { return nil }
+        return block
     }
 }

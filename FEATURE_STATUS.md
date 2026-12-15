@@ -35,3 +35,12 @@ Unit tests: 88 passing (logic in `PillarCore`). UI/visual behaviour has **not** 
 | Notifications mirroring/history, calendar, reminders, file shelf, converters, OCR, screenshots, camera, audio mixer/EQ, AirPods, widgets, terminal, Xcode/agent activities, translation, lyrics, window tools | 📋 | Not started. |
 | Face Unlock, lock-screen widgets, menu-bar hiding | ⛔ | Not supported by public APIs; no implementation. |
 | Release: DMG, notarization, Sparkle, Homebrew | 📋 | Needs signing credentials; only ad-hoc `.app` script exists. CI builds/tests only. |
+
+## Dashboard (Home tab)
+
+| Feature | Status | Notes |
+|---|---|---|
+| Weather card | 🟡 Partial | Opt-in. CoreLocation + Open-Meteo (coordinates rounded to ~1 km). Parser and URL builder tested; the live location prompt and rendering are unverified. |
+| Claude usage card | 🟡 Partial | Reads local Claude Code logs only. Tokens for an *estimated* 5 h window, today and 7 days. No limit/percentage: Anthropic publishes none locally and Pillar does not read Claude Code's stored credentials. |
+| Quick toggles: focus timer, mic mute, sound mute, keep awake, pin | 🟡 Partial | Core Audio / IOKit public APIs. Mic mute only on input devices that expose a mute or volume control. |
+| Camera mirror, lock screen button | ⛔ Not built | Camera needs a capture preview (planned); there is no public API to lock the screen. |

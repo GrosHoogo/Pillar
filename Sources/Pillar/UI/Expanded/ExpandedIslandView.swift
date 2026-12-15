@@ -8,7 +8,7 @@ enum IslandTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: "house.fill"
         case .music: "music.note"
-        case .activity: "bolt.fill"
+        case .activity: "shippingbox.fill"
         case .clipboard: "doc.on.clipboard"
         }
     }
@@ -36,46 +36,76 @@ struct ExpandedIslandView: View {
                 actions.frame(maxWidth: .infinity, alignment: .trailing)
             }
             .padding(.horizontal, 14)
-            .frame(height: headerHeight)
+            .frame(height: headerHeight + 12)
 
             content
-                .padding(.horizontal, 12)
-                .padding(.bottom, 12)
-                .padding(.top, 4)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 14)
+                .padding(.top, 6)
         }
     }
 
     private var tabBar: some View {
-        GlassGroup(spacing: 6) { HStack(spacing: 4) {
-            ForEach(IslandTab.allCases) { tab in
-                let selected = viewModel.tab == tab
-                Button { withAnimation(Motion.content) { viewModel.tab = tab } } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: tab.symbol).font(.system(size: 12, weight: .semibold))
-                        if selected { Text(tab.title).font(.system(size: 12, weight: .semibold)) }
+        GlassGroup(spacing: 6) {
+            HStack(spacing: 2) {
+                ForEach(IslandTab.allCases) { tab in
+                    let selected = viewModel.tab == tab
+                    Button { withAnimation(Motion.content) { viewModel.tab = tab } } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: tab.symbol).font(.system(size: 13, weight: .semibold))
+                            if selected { Text(tab.title).font(.system(size: 13, weight: .semibold)) }
+                        }
+                        .padding(.horizontal, selected ? 14 : 11).frame(height: 30)
+                        .modifier(TabBackground(selected: selected))
+                        .overlay(alignment: .bottomTrailing) {
+                            if tab == .activity, viewModel.activities.count > 0 {
+                                Text("\(viewModel.activities.count)").font(.system(size: 9, weight: .bold)).foregroundStyle(.white.opacity(0.75))
+                                    .offset(x: -2, y: 4)
+                            }
+                        }
+                        .foregroundStyle(selected ? .white : .white.opacity(0.65))
                     }
-                    .padding(.horizontal, 9).frame(height: 26)
-                    .modifier(TabBackground(selected: selected))
-                    .foregroundStyle(selected ? .white : .white.opacity(0.6))
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(tab.title))
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(tab.title))
+                plainButton("gearshape.fill", "Settings") { viewModel.openSettings() }
+                plainButton("square.grid.2x2", "Command palette") { viewModel.openPalette() }
             }
-        } }
+            .padding(3)
+            .glassCapsule(interactive: false)
+        }
+    }
+
+    private func plainButton(_ symbol: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 13, weight: .semibold))
+                .frame(width: 34, height: 30).foregroundStyle(.white.opacity(0.65)).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
     }
 
     private var actions: some View {
-        GlassGroup(spacing: 8) { HStack(spacing: 6) {
-            iconButton("magnifyingglass", "Search") { viewModel.openPalette() }
-            iconButton("gearshape", "Settings") { viewModel.openSettings() }
-            iconButton("chevron.up", "Collapse") { viewModel.collapse() }
-        } }
+        GlassGroup(spacing: 8) {
+            HStack(spacing: 8) {
+                iconButton("timer", "Start a focus session") { viewModel.startFocus() }
+                iconButton(viewModel.micMuted == true ? "mic.slash.fill" : "mic.fill", "Mute microphone",
+                           tint: viewModel.micMuted == true ? .red : nil) { viewModel.toggleMicrophone() }
+                iconButton(viewModel.outputMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", "Mute sound",
+                           tint: viewModel.outputMuted ? .red : nil) { viewModel.toggleOutputMute() }
+                iconButton("cup.and.saucer.fill", "Keep Mac awake",
+                           tint: viewModel.keepAwake.isOn ? .orange : nil) { viewModel.toggleKeepAwake() }
+                iconButton(viewModel.keepOpen ? "pin.fill" : "pin", "Keep open",
+                           tint: viewModel.keepOpen ? .blue : nil) { viewModel.keepOpen.toggle() }
+                iconButton("chevron.up", "Collapse") { viewModel.forceCollapse() }
+            }
+        }
     }
 
-    private func iconButton(_ symbol: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    private func iconButton(_ symbol: String, _ label: LocalizedStringKey, tint: Color? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 11, weight: .semibold))
-                .frame(width: 26, height: 26).glassCircle()
+            Image(systemName: symbol).font(.system(size: 13, weight: .semibold))
+                .frame(width: 34, height: 34).glass(in: Circle(), tint: tint?.opacity(0.55), interactive: true)
                 .foregroundStyle(.white)
         }
         .buttonStyle(.plain)
@@ -98,21 +128,15 @@ struct HomeTab: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            if let track = viewModel.nowPlaying.track {
-                Card(title: "Now Playing", systemImage: "music.note") {
-                    NowPlayingCard(store: viewModel.nowPlaying, track: track, compact: true)
-                }
-            } else {
-                Card(title: "Music", systemImage: "music.note") {
-                    Text("Play something in Music or Spotify and it shows up here.")
-                        .font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
-                }
-            }
+            WeatherCard(store: viewModel.weather)
             VStack(spacing: 10) {
                 CalendarCard(store: viewModel.calendar)
                 TimerCard(engine: viewModel.timers, start: viewModel.startTimer, startFocus: viewModel.startFocus)
             }
-            SystemCard(sampler: viewModel.system)
+            VStack(spacing: 10) {
+                SystemCard(sampler: viewModel.system)
+                ClaudeUsageCard(loader: viewModel.claudeUsage)
+            }
         }
     }
 }
@@ -235,6 +259,6 @@ struct ClipboardTab: View {
 private struct TabBackground: ViewModifier {
     let selected: Bool
     func body(content: Content) -> some View {
-        if selected { content.glassCapsule(tint: .white.opacity(0.12)) } else { content }
+        if selected { content.glassCapsule(tint: .white.opacity(0.18), interactive: false) } else { content }
     }
 }
