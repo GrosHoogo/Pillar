@@ -7,7 +7,6 @@
 "5m" = "5m";
 "7 days" = "7 days";
 "Accessibility permission needed" = "Accessibility permission needed";
-"Activity" = "Activity";
 "Album artwork. Swipe to change track." = "Album artwork. Swipe to change track.";
 "All day" = "All day";
 "Allow Pillar in System Settings › Privacy & Security › Accessibility" = "Allow Pillar in System Settings › Privacy & Security › Accessibility";
@@ -84,10 +83,6 @@
 "Image" = "Image";
 "Island Shape" = "Island Shape";
 "Island Size" = "Island Size";
-"Keep Awake" = "Keep Awake";
-"Keep Mac awake" = "Keep Mac awake";
-"Keep Open" = "Keep Open";
-"Keep open" = "Keep open";
 "Language" = "Language";
 "Lets local scripts and plugins publish activities via http://127.0.0.1:9999 with a secret token. Off by default." = "Lets local scripts and plugins publish activities via http://127.0.0.1:9999 with a secret token. Off by default.";
 "Location access is off. Allow Pillar in System Settings › Privacy & Security › Location Services." = "Location access is off. Allow Pillar in System Settings › Privacy & Security › Location Services.";
@@ -116,7 +111,6 @@
 "Nothing copied yet." = "Nothing copied yet.";
 "Nothing happening right now" = "Nothing happening right now";
 "Nothing is playing in Apple Music or Spotify." = "Nothing is playing in Apple Music or Spotify.";
-"Nothing running right now." = "Nothing running right now.";
 "Now" = "Now";
 "Now Playing" = "Now Playing";
 "Ocean" = "Ocean";
@@ -207,7 +201,6 @@
 "You can change all of this later in Settings." = "You can change all of this later in Settings.";
 "You can unplug" = "You can unplug";
 "You're all set" = "You're all set";
-"Your Mac won't sleep" = "Your Mac won't sleep";
 "tokens · 5 h window" = "tokens · 5 h window";
 "⌘1–9 to copy" = "⌘1–9 to copy";
 "Mostly clear" = "Mostly clear";

@@ -2,13 +2,12 @@ import PillarCore
 import SwiftUI
 
 enum IslandTab: String, CaseIterable, Identifiable {
-    case home, music, activity, clipboard, settings
+    case home, music, clipboard, settings
     var id: String { rawValue }
     var symbol: String {
         switch self {
         case .home: "house.fill"
         case .music: "music.note"
-        case .activity: "shippingbox.fill"
         case .clipboard: "doc.on.clipboard"
         case .settings: "gearshape.fill"
         }
@@ -17,7 +16,6 @@ enum IslandTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: "Home"
         case .music: "Music"
-        case .activity: "Activity"
         case .clipboard: "Clipboard"
         case .settings: "Settings"
         }
@@ -69,12 +67,6 @@ struct ExpandedIslandView: View {
                         }
                         .padding(.horizontal, selected ? 14 : 11).frame(height: 30)
                         .modifier(TabBackground(selected: selected))
-                        .overlay(alignment: .bottomTrailing) {
-                            if tab == .activity, viewModel.activities.count > 0 {
-                                Text("\(viewModel.activities.count)").font(.system(size: 9, weight: .bold)).foregroundStyle(.white.opacity(0.75))
-                                    .offset(x: -2, y: 4)
-                            }
-                        }
                         .foregroundStyle(selected ? .white : .white.opacity(0.65))
                     }
                     .buttonStyle(.plain)
@@ -104,10 +96,6 @@ struct ExpandedIslandView: View {
                            tint: viewModel.micMuted == true ? .red : nil) { viewModel.toggleMicrophone() }
                 iconButton(viewModel.outputMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", "Mute sound",
                            tint: viewModel.outputMuted ? .red : nil) { viewModel.toggleOutputMute() }
-                iconButton("cup.and.saucer.fill", "Keep Mac awake",
-                           tint: viewModel.keepAwake.isOn ? .orange : nil) { viewModel.toggleKeepAwake() }
-                iconButton(viewModel.keepOpen ? "pin.fill" : "pin", "Keep open",
-                           tint: viewModel.keepOpen ? .blue : nil) { viewModel.keepOpen.toggle() }
                 iconButton("chevron.up", "Collapse") { viewModel.forceCollapse() }
             }
         }
@@ -128,7 +116,6 @@ struct ExpandedIslandView: View {
         switch viewModel.tab {
         case .home: HomeTab(viewModel: viewModel)
         case .music: MusicTab(viewModel: viewModel)
-        case .activity: ActivityTab(viewModel: viewModel)
         case .clipboard: ClipboardTab(viewModel: viewModel)
         case .settings: SettingsTab(viewModel: viewModel)
         }
@@ -215,23 +202,6 @@ struct LyricsPanel: View {
                 }
                 if position == nil {
                     Text("Allow controls to sync lyrics with playback.").font(.system(size: 10)).foregroundStyle(.white.opacity(0.45))
-                }
-            }
-        }
-    }
-}
-
-struct ActivityTab: View {
-    let viewModel: IslandViewModel
-
-    var body: some View {
-        let items = viewModel.activities.activities.filter { $0.id != NowPlayingModule.activityID }
-        Card(title: "Activity", systemImage: "bolt.fill") {
-            if items.isEmpty {
-                Text("Nothing running right now.").font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
-            } else {
-                ForEach(items.prefix(4)) { a in
-                    ActivityRow(activity: a) { viewModel.activities.perform(actionID: $0.id, on: a.id) }
                 }
             }
         }

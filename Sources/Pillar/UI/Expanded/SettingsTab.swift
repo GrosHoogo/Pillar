@@ -57,7 +57,6 @@ struct SettingsTab: View {
                     tile("Swipe to Open", "hand.draw.fill", .pink, store.settings.swipeToOpen) {
                         store.update { $0.swipeToOpen.toggle() }
                     }
-                    tile("Keep Open", "pin.fill", .orange, viewModel.keepOpen) { viewModel.keepOpen.toggle() }
                     tile("Weather", "cloud.sun.fill", .cyan, store.settings.weatherEnabled) {
                         if store.settings.weatherEnabled { store.update { $0.weatherEnabled = false } } else { viewModel.weather.enable() }
                     }

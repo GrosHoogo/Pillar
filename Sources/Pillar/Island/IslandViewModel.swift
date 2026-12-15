@@ -22,7 +22,6 @@ final class IslandViewModel {
     let system = SystemStatsSampler()
     let weather = WeatherStore()
     let claudeUsage = ClaudeUsageLoader()
-    let keepAwake = KeepAwake()
     /// When on, clicking outside no longer collapses the island.
     var keepOpen = false
     private(set) var micMuted: Bool?
@@ -167,15 +166,6 @@ final class IslandViewModel {
     func toggleOutputMute() {
         OutputVolume.setMuted(!outputMuted)
         refreshQuickToggles()
-    }
-
-    func toggleKeepAwake() {
-        if keepAwake.toggle() {
-            activities.upsert(Activity(id: "keepawake", title: "Keep Awake", subtitle: "Your Mac won't sleep",
-                                       iconSystemName: "cup.and.saucer.fill", priority: .low))
-        } else {
-            _ = activities.end(id: "keepawake")
-        }
     }
 
     /// Opens the island on the Settings tab (used by the menu bar and the command palette).

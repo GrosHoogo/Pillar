@@ -7,7 +7,6 @@
 "5m" = "5 min";
 "7 days" = "7 jours";
 "Accessibility permission needed" = "Permission Accessibilité requise";
-"Activity" = "Activité";
 "Album artwork. Swipe to change track." = "Pochette. Balayez pour changer de morceau.";
 "All day" = "Toute la journée";
 "Allow Pillar in System Settings › Privacy & Security › Accessibility" = "Autorisez Pillar dans Réglages Système › Confidentialité et sécurité › Accessibilité";
@@ -84,10 +83,6 @@
 "Image" = "Image";
 "Island Shape" = "Forme de l’île";
 "Island Size" = "Taille de l’île";
-"Keep Awake" = "Rester éveillé";
-"Keep Mac awake" = "Garder le Mac éveillé";
-"Keep Open" = "Garder ouvert";
-"Keep open" = "Garder ouvert";
 "Language" = "Langue";
 "Lets local scripts and plugins publish activities via http://127.0.0.1:9999 with a secret token. Off by default." = "Permet aux scripts et plugins locaux de publier des activités via http://127.0.0.1:9999 avec un jeton secret. Désactivé par défaut.";
 "Location access is off. Allow Pillar in System Settings › Privacy & Security › Location Services." = "L’accès à la localisation est désactivé. Autorisez Pillar dans Réglages Système › Confidentialité et sécurité › Service de localisation.";
@@ -116,7 +111,6 @@
 "Nothing copied yet." = "Rien n’a encore été copié.";
 "Nothing happening right now" = "Rien en cours pour le moment";
 "Nothing is playing in Apple Music or Spotify." = "Aucune lecture en cours dans Apple Music ou Spotify.";
-"Nothing running right now." = "Rien en cours pour le moment.";
 "Now" = "Maintenant";
 "Now Playing" = "Lecture en cours";
 "Ocean" = "Océan";
@@ -207,7 +201,6 @@
 "You can change all of this later in Settings." = "Vous pourrez tout modifier plus tard dans les réglages.";
 "You can unplug" = "Vous pouvez débrancher";
 "You're all set" = "Tout est prêt";
-"Your Mac won't sleep" = "Votre Mac ne se mettra pas en veille";
 "tokens · 5 h window" = "tokens · fenêtre de 5 h";
 "⌘1–9 to copy" = "⌘1–9 pour copier";
 "Mostly clear" = "Plutôt dégagé";

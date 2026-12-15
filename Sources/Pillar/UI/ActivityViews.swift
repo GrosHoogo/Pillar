@@ -238,37 +238,3 @@ struct GaugeBar: View {
         .accessibilityValue(Text(level, format: .percent.precision(.fractionLength(0))))
     }
 }
-
-struct ActivityRow: View {
-    let activity: Activity
-    var onAction: ((ActivityAction) -> Void)?
-
-    var body: some View {
-        HStack(spacing: 12) {
-            ActivityGlyph(activity: activity, size: 26)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L10n.tr(activity.title)).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white).lineLimit(1)
-                if let s = activity.subtitle {
-                    Text(L10n.tr(s)).font(.system(size: 11)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
-                }
-            }
-            Spacer(minLength: 0)
-            if let p = activity.progress, activity.actions.isEmpty {
-                Text(p, format: .percent.precision(.fractionLength(0)))
-                    .font(.system(size: 12, weight: .medium).monospacedDigit()).foregroundStyle(.white.opacity(0.75))
-            }
-            ForEach(activity.actions) { action in
-                Button { onAction?(action) } label: {
-                    Image(systemName: action.systemImage ?? "circle")
-                        .font(.system(size: 12, weight: .semibold))
-                        .frame(width: 26, height: 26)
-                        .glassCircle()
-                        .foregroundStyle(action.isDestructive ? Color.red : .white)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.tr(action.title))
-            }
-        }
-    }
-}
-
