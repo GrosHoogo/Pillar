@@ -1,22 +1,34 @@
 # Feature Status
 
-Legend: ✅ implemented · 🟡 partial · ⛔ blocked by API limits · 📋 planned
+Legend: ✅ implemented & tested · 🟡 implemented, not fully verified · ⛔ blocked by API limits · 📋 planned
+
+Unit tests: 88 passing (logic in `PillarCore`). UI/visual behaviour has **not** been verified by automated UI tests.
 
 ## Island engine
 | Feature | Status | Notes |
 |---|---|---|
-| Floating non-activating panel over menu bar/notch | 🟡 | Panel verified to exist at the notch position (179×32 on this Mac). Interactions not yet visually verified. |
-| Physical notch detection / virtual island | ✅ | Public `NSScreen` APIs. |
-| Idle / compact / multi-activity / notification / expanded | 🟡 | State machine unit-tested; views are basic. |
-| Hover expand, click toggle, click-outside collapse | 🟡 | Implemented, not yet UI-tested. |
-| Activity manager with priorities and expiry | ✅ | Unit-tested. |
-| Multi-display selection & offset | 🟡 | Settings + screen-change observer; untested on multiple displays. |
-| Reduce Motion | 🟡 | Animation curves switch; not audited everywhere. |
-| Menu bar item, settings window | 🟡 | General + Island tabs only. |
-| Settings persistence | ✅ | UserDefaults JSON, unit-tested. |
-| Full-screen compatibility | 🟡 | `fullScreenAuxiliary` set; unverified. |
+| Non-activating floating panel, notch/virtual island | 🟡 | Panel verified to sit at the notch (179×32) when idle. |
+| State machine, activity manager, geometry, settings | ✅ | Unit-tested. |
+| Compact / multi-activity / notice / expanded views | 🟡 | Implemented; hover/click/animations not visually verified. |
+| Multi-display, offset, size | 🟡 | Implemented; untested on multiple displays. |
+| Reduce Motion | 🟡 | Curves switch; not audited everywhere. |
+| Module system + per-module toggles | ✅ | Registry unit-tested. |
+| Onboarding, localization (FR), themes, gestures beyond hover/click/swipe-artwork | 📋 | |
 
-## Everything else
-Now Playing, Notifications, System HUDs, Audio, Clipboard, Command Palette, Search, AI Usage, Timers,
-Calendar, File Shelf, Downloads, Utilities, Camera/Privacy, Developer tools, Agents, Gestures, Widgets,
-Plugin system and local API, Onboarding, Localization, Sparkle/notarization/DMG: 📋 planned.
+## Modules
+| Module | Status | Notes |
+|---|---|---|
+| Battery alerts (plug, low, critical, full) | 🟡 | Detector ✅ tested; IOKit wiring runs but not exercised with a real battery event. |
+| Volume / mute / output-device HUD | 🟡 | Core Audio listeners; not exercised live. macOS system HUD cannot be replaced (shown in addition). |
+| Brightness / keyboard backlight HUD | ⛔ | No public API for brightness-change events. |
+| Now Playing (Music, Spotify) | 🟡 | Parser/commands ✅ tested; live playback, controls and artwork unverified. Controls/artwork need Automation permission. |
+| System-wide Now Playing, favorites, shuffle/repeat UI, app volume | 📋 | System API is private; `setShuffle` command exists, no UI. |
+| Timers, stopwatch, Pomodoro, history, streak | ✅ | Engine unit-tested (wall-clock based); menu/island controls 🟡. |
+| Clipboard history (opt-in) | 🟡 | Store/classifier/privacy ✅ tested; monitor + palette search unverified live. No auto-paste (needs Accessibility). No Maccy/Alfred import yet. |
+| Command palette ⌃⌥K | 🟡 | Engine/calc/search/custom ✅ tested; hotkey registers; panel UI (focus, arrows, ⌘1–9) not verified. File search 📋. |
+| Downloads | 🟡 | Tracker ✅ tested; start/complete only — no percentage (not available). |
+| Developer API + plugin registry | ✅/🟡 | Handler/parser/limits ✅ tested; real socket verified for 401/403 and loopback binding; authenticated flow only via unit tests. In-process plugins, MCP 📋. |
+| AI usage — Claude Code | 🟡 | Parser ✅ tested; matches real log fields. Tokens only; no cost/limits. Codex, Cursor, Copilot, API/Keychain providers 📋. |
+| Notifications mirroring/history, calendar, reminders, file shelf, converters, OCR, screenshots, camera, audio mixer/EQ, AirPods, widgets, terminal, Xcode/agent activities, translation, lyrics, window tools | 📋 | Not started. |
+| Face Unlock, lock-screen widgets, menu-bar hiding | ⛔ | Not supported by public APIs; no implementation. |
+| Release: DMG, notarization, Sparkle, Homebrew | 📋 | Needs signing credentials; only ad-hoc `.app` script exists. CI builds/tests only. |

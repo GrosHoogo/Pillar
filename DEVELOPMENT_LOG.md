@@ -23,3 +23,12 @@ notifications, then Milestone 4.
 ## Session 2
 - Enforced macOS-only: `Package.swift` declares only macOS, `PlatformGuard.swift` errors on other OSes, `Info.plist` lists `MacOSX` as the sole supported platform.
 - Added `Resources/Info.plist` (LSUIElement, min macOS 14) and `Scripts/make-app.sh`; launched the bundled app, panel appears at the notch.
+
+## Session 3 — modules
+Added module system; Battery, Volume, Now Playing, Timers, Clipboard, Downloads, Developer API modules;
+command palette; Claude Code usage tab; docs (PLUGINS, PRIVACY, CHANGELOG, CONTRIBUTING, DEVELOPMENT, SUPPORT, CODE_OF_CONDUCT).
+
+**Build/test:** `Scripts/check.sh` → 88 tests, 0 failures. App launches, ~0.4% CPU idle, panel at notch.
+**Verified live:** API socket (loopback-only bind, 401 without/with bad token, 403 with Origin). Palette hotkey registered (no warning logged).
+**Not verified:** visual UI, palette interaction, live music/battery/volume events, multi-display.
+**Next:** UI verification pass (computer-use), onboarding + localization, notifications/calendar, file shelf, Xcode project, UI tests.
