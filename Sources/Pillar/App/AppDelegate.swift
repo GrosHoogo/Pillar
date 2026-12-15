@@ -64,12 +64,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func showSettings() {
         if settingsWindow == nil {
-            let window = NSWindow(
-                contentRect: .zero,
-                styleMask: [.titled, .closable],
-                backing: .buffered, defer: false)
+            let controller = NSHostingController(rootView: SettingsView(
+                store: settings, modules: registry.modules.map(\.descriptor), usage: usageLoader))
+            controller.sizingOptions = []
+            let window = NSWindow(contentViewController: controller)
+            window.styleMask = [.titled, .closable]
             window.title = "Pillar Settings"
-            window.contentView = NSHostingView(rootView: SettingsView(store: settings, modules: registry.modules.map(\.descriptor), usage: usageLoader))
+            window.setContentSize(SettingsView.size)
             window.isReleasedWhenClosed = false
             window.center()
             settingsWindow = window

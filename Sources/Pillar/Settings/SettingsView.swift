@@ -7,14 +7,35 @@ struct SettingsView: View {
     let modules: [ModuleDescriptor]
     let usage: ClaudeUsageLoader
 
+    private enum Tab: String, CaseIterable, Identifiable {
+        case general = "General", island = "Island", modules = "Modules", usage = "AI Usage"
+        var id: String { rawValue }
+    }
+
+    @State private var tab: Tab = .general
+
+    static let size = CGSize(width: 560, height: 440)
+
     var body: some View {
-        TabView {
-            generalTab.tabItem { Label("General", systemImage: "gearshape") }
-            islandTab.tabItem { Label("Island", systemImage: "capsule.tophalf.filled") }
-            modulesTab.tabItem { Label("Modules", systemImage: "square.grid.2x2") }
-            AIUsageView(loader: usage).tabItem { Label("AI Usage", systemImage: "chart.bar") }
+        VStack(spacing: 0) {
+            Picker("Section", selection: $tab) {
+                ForEach(Tab.allCases) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(12)
+            Divider()
+            Group {
+                switch tab {
+                case .general: generalTab
+                case .island: islandTab
+                case .modules: modulesTab
+                case .usage: AIUsageView(loader: usage)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(width: 500, height: 380)
+        .frame(width: Self.size.width, height: Self.size.height)
     }
 
     private func binding<T>(_ keyPath: WritableKeyPath<PillarSettings, T>) -> Binding<T> {
