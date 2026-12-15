@@ -6,6 +6,10 @@
 - Command palette (⌃⌥K) with fuzzy search, calculator, web search, apps, clipboard, custom commands.
 - AI usage (Claude Code local logs).
 
+### Fixes
+- History files (clipboard, timers) are written with owner-only permissions; the iOS-only file protection option made saves fail on macOS 27.
+- README rewritten with a banner, screenshots and a tour GIF.
+
 ### Claude
 - Optional live Claude limits (5 h and weekly percentages with reset times), opt-in, via Claude Code's Keychain login.
 

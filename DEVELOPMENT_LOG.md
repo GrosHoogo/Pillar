@@ -32,3 +32,24 @@ command palette; Claude Code usage tab; docs (PLUGINS, PRIVACY, CHANGELOG, CONTR
 **Verified live:** API socket (loopback-only bind, 401 without/with bad token, 403 with Origin). Palette hotkey registered (no warning logged).
 **Not verified:** visual UI, palette interaction, live music/battery/volume events, multi-display.
 **Next:** UI verification pass (computer-use), onboarding + localization, notifications/calendar, file shelf, Xcode project, UI tests.
+
+## Session 4 — dashboard, music, Claude limits, polish (2026-12)
+**Done:** hover-to-open island with themes, pill shape, gestures, in-island Settings tab, onboarding and French;
+Home dashboard (weather, calendar, timer, system, Claude); Music tab with synced lyrics and pause/resume animation;
+Clipboard tab with OCR search; live Claude limits (opt-in); app icon and menu bar icon; history rewritten to the
+GitHub noreply identity; README with banner, stills and tour GIF.
+
+**Removed on request:** Activity tab, keep-awake button, pin button, double-click to open, and the Volume HUD replacement
+(macOS's own volume popup is left alone, so Pillar no longer needs Accessibility for it).
+
+**Fixed:** `JSONFileStore` used `.completeFileProtection`, which fails with EPERM on macOS 27 and would silently lose
+clipboard/timer history; it now writes atomically and sets owner-only (0600) permissions. Menu-bar crash from an Automation
+probe on the main thread; stray empty SwiftUI Settings window; CI failures from Swift 6.2 isolation checks and the
+Liquid Glass SDK (compiled only on Swift 6.2+).
+
+**Build/test:** `Scripts/check.sh` → 117 tests, 0 failures; CI green on the previous push. Release build compiles.
+**Not verified:** gestures, pill shape on a notch-less Mac, multiple displays, battery events, Apple Music controls.
+**README media:** rendered offscreen from the real views with fictional data (`Scripts/make-readme-media.sh`, debug build
+only). They are not screen recordings.
+**Next:** file shelf, notifications, calendar/reminder creation, OCR/screenshot tools, Claude Code sessions via hooks,
+UI tests, signed/notarized release.
