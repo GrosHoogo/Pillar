@@ -1,5 +1,7 @@
 import AppKit
 import Observation
+import ApplicationServices
+import os
 import PillarCore
 
 enum AutomationStatus { case unknown, granted, denied }
@@ -38,15 +40,42 @@ final class NowPlayingStore {
 
     // MARK: Control (requires macOS Automation permission for the player app)
 
+    /// True when transport controls cannot reach the player (Automation denied and no Accessibility fallback).
+    private(set) var controlsBlocked = false
+
     func send(_ command: PlayerCommand) {
         guard let track, isRunning(track.source) else { return }
-        let result = AppleScriptRunner.run(command.appleScript(for: track.source))
-        apply(result.status)
-        if case .seek(let t) = command {
-            self.track?.position = t
-            self.track?.positionSampledAt = Date()
+        // 1. AppleScript (needs Automation; the first call shows the macOS prompt).
+        if automation != .denied {
+            let result = AppleScriptRunner.run(command.appleScript(for: track.source))
+            apply(result.status)
+            Self.log.info("command \(String(describing: command), privacy: .public) via AppleScript: \(String(describing: result.status), privacy: .public)")
+            if result.status == .ok {
+                controlsBlocked = false
+                if case .seek(let t) = command {
+                    self.track?.position = t
+                    self.track?.positionSampledAt = Date()
+                }
+                return
+            }
+        }
+        // 2. Play/pause/next/previous can fall back to the system media keys (needs Accessibility).
+        if let key = command.mediaKey, MediaKeyPoster.post(key) {
+            controlsBlocked = false
+            Self.log.info("command \(String(describing: command), privacy: .public) via media key")
+            return
+        }
+        controlsBlocked = true
+        Self.log.error("command \(String(describing: command), privacy: .public) blocked: no Automation or Accessibility permission")
+    }
+
+    func openAutomationSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
+            NSWorkspace.shared.open(url)
         }
     }
+
+    private static let log = Logger(subsystem: "app.pillar.Pillar", category: "nowplaying")
 
     /// Triggers the one-time macOS permission prompt with a harmless read-only script.
     func requestControlPermission() {
@@ -174,5 +203,36 @@ enum AppleScriptRunner {
             return (code == -1743 ? .notAuthorized : .failed, nil)
         }
         return (.ok, result)
+    }
+}
+
+extension PlayerCommand {
+    /// NX_KEYTYPE_PLAY / NEXT / PREVIOUS for the commands the system media keys can express.
+    var mediaKey: Int32? {
+        switch self {
+        case .playPause: 16
+        case .next: 17
+        case .previous: 18
+        default: nil
+        }
+    }
+}
+
+/// Posts a system media key press, which macOS routes to the current Now Playing app.
+/// Needs the Accessibility permission (public CGEvent API).
+enum MediaKeyPoster {
+    @discardableResult
+    static func post(_ key: Int32) -> Bool {
+        guard AXIsProcessTrusted() else { return false }
+        for down in [true, false] {
+            let state: Int32 = down ? 0xA : 0xB
+            let data1 = Int((key << 16) | (state << 8))
+            let event = NSEvent.otherEvent(with: .systemDefined, location: .zero,
+                                           modifierFlags: NSEvent.ModifierFlags(rawValue: UInt(state) << 8),
+                                           timestamp: 0, windowNumber: 0, context: nil,
+                                           subtype: 8, data1: data1, data2: -1)
+            event?.cgEvent?.post(tap: .cghidEventTap)
+        }
+        return true
     }
 }

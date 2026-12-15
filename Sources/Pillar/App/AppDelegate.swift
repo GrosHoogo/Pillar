@@ -152,6 +152,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Uses the view's own drawing, so it needs no screen-recording permission.
     private func runSnapshotIfRequested() {
         let args = CommandLine.arguments
+        if let m = args.firstIndex(of: "--snapshot-media"), args.indices.contains(m + 1) {
+            // Renders the hover media card with a clearly fake sample track (debug aid only).
+            let store = NowPlayingStore()
+            store.update(track: NowPlayingTrack(source: .spotify, title: "2 MUCH $ (feat. THE-DREAM)", artist: "Don Toliver",
+                                                duration: 182, state: .playing, position: 106))
+            let size = IslandGeometry.size(for: .media, notch: CGSize(width: 179, height: 32))
+            let view = MediaBannerView(store: store, notch: CGSize(width: 179, height: 32))
+                .frame(width: size.width, height: size.height, alignment: .top)
+                .background(IslandShape(bottomRadius: 16).fill(Color.black))
+                .environment(\.colorScheme, .dark)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 2
+            if let img = renderer.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {
+                try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: args[m + 1]))
+            }
+            NSApp.terminate(nil)
+            return
+        }
         guard let i = args.firstIndex(of: "--snapshot"), args.indices.contains(i + 1) else { return }
         let dir = URL(fileURLWithPath: args[i + 1], isDirectory: true)
         Task { @MainActor in

@@ -93,25 +93,42 @@ struct MediaBannerView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Spacer().frame(height: notch?.height ?? 32)
+            Spacer().frame(height: (notch?.height ?? 32) + 4)
             if let track = store.track {
-                VStack(spacing: 10) {
-                    HStack(spacing: 12) {
-                        ArtworkThumb(store: store, size: 54)
+                VStack(spacing: 9) {
+                    HStack(alignment: .top, spacing: 12) {
+                        ArtworkThumb(store: store, size: 50)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(track.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                            Text(track.artist).font(.system(size: 12)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                            Text(track.artist).font(.system(size: 12)).foregroundStyle(.white.opacity(0.55)).lineLimit(1)
                         }
+                        .padding(.top, 5)
                         Spacer(minLength: 0)
                         Image(systemName: "waveform")
-                            .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
+                            .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.75))
                             .symbolEffect(.variableColor.iterative, isActive: track.isPlaying)
+                            .padding(.top, 6)
                     }
                     progress(track)
-                    HStack(spacing: 34) {
-                        control("backward.fill", .previous, size: 17)
-                        control(track.isPlaying ? "pause.fill" : "play.fill", .playPause, size: 24)
-                        control("forward.fill", .next, size: 17)
+                    ZStack {
+                        HStack(spacing: 30) {
+                            control("backward.fill", "Previous", .previous, size: 20)
+                            control(track.isPlaying ? "pause.fill" : "play.fill", track.isPlaying ? "Pause" : "Play", .playPause, size: 28)
+                            control("forward.fill", "Next", .next, size: 20)
+                        }
+                        HStack {
+                            if store.controlsBlocked {
+                                Button("Allow control") { store.openAutomationSettings() }
+                                    .buttonStyle(.plain).font(.system(size: 10, weight: .medium))
+                                    .foregroundStyle(.orange)
+                            }
+                            Spacer()
+                            Button { Self.openSoundSettings() } label: {
+                                Image(systemName: OutputVolume.deviceSymbol())
+                                    .font(.system(size: 14)).foregroundStyle(.white.opacity(0.55))
+                            }
+                            .buttonStyle(.plain).accessibilityLabel(Text("Audio output"))
+                        }
                     }
                 }
                 .foregroundStyle(.white)
@@ -121,17 +138,22 @@ struct MediaBannerView: View {
         }
     }
 
+    private static func openSoundSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Sound-Settings.extension") { NSWorkspace.shared.open(url) }
+    }
+
     @ViewBuilder
     private func progress(_ track: NowPlayingTrack) -> some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             if let p = track.progress(at: ctx.date), let d = track.duration {
                 let elapsed = d * p
                 HStack(spacing: 8) {
-                    Text(format(elapsed)).font(.system(size: 10).monospacedDigit())
-                    GaugeBar(level: p)
-                    Text("-" + format(d - elapsed)).font(.system(size: 10).monospacedDigit())
+                    Text(format(elapsed))
+                    ThinProgress(level: p)
+                    Text(format(max(d - elapsed, 0)))
                 }
-                .foregroundStyle(.white.opacity(0.6))
+                .font(.system(size: 9.5, weight: .medium).monospacedDigit())
+                .foregroundStyle(.white.opacity(0.5))
             } else {
                 Color.clear.frame(height: 10)
             }
@@ -140,12 +162,28 @@ struct MediaBannerView: View {
 
     private func format(_ t: TimeInterval) -> String { String(format: "%d:%02d", Int(t) / 60, Int(t) % 60) }
 
-    private func control(_ symbol: String, _ command: PlayerCommand, size: CGFloat) -> some View {
-        Button {
-            if store.automation != .granted { store.requestControlPermission() }
-            if store.automation == .granted { store.send(command) }
-        } label: { Image(systemName: symbol).font(.system(size: size)).frame(width: 36, height: 30) }
+    private func control(_ symbol: String, _ label: String, _ command: PlayerCommand, size: CGFloat) -> some View {
+        Button { store.send(command) } label: {
+            Image(systemName: symbol).font(.system(size: size, weight: .bold))
+                .frame(width: 44, height: 34).contentShape(Rectangle())
+        }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
+    }
+}
+
+/// Slim progress bar: light fill on a dim track.
+struct ThinProgress: View {
+    let level: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.white.opacity(0.22))
+                Capsule().fill(.white.opacity(0.85)).frame(width: max(geo.size.width * level, 4))
+            }
+        }
+        .frame(height: 4)
     }
 }
 

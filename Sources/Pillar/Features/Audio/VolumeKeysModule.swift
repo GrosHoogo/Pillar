@@ -135,6 +135,24 @@ enum OutputVolume {
         AudioObjectPropertyAddress(mSelector: selector, mScope: kAudioDevicePropertyScopeOutput, mElement: kAudioObjectPropertyElementMain)
     }
 
+    /// SF Symbol matching the current output device (built-in speakers, headphones, AirPlay, …).
+    static func deviceSymbol() -> String {
+        guard let dev = defaultDevice() else { return "speaker.wave.2" }
+        var addr = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyTransportType,
+                                              mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+        var type: UInt32 = 0
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        guard AudioObjectGetPropertyData(dev, &addr, 0, nil, &size, &type) == noErr else { return "speaker.wave.2" }
+        switch type {
+        case kAudioDeviceTransportTypeBuiltIn: return "laptopcomputer"
+        case kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE: return "headphones"
+        case kAudioDeviceTransportTypeAirPlay: return "airplayaudio"
+        case kAudioDeviceTransportTypeHDMI, kAudioDeviceTransportTypeDisplayPort: return "display"
+        case kAudioDeviceTransportTypeUSB: return "hifispeaker"
+        default: return "speaker.wave.2"
+        }
+    }
+
     static func read() -> (level: Double, muted: Bool)? {
         guard let dev = defaultDevice() else { return nil }
         var level: Float32 = 0
