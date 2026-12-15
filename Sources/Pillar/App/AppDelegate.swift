@@ -55,6 +55,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         registry.register(NowPlayingModule(store: nowPlaying))
         registry.register(timers)
         registry.register(clipboard)
+        registry.register(DownloadsModule())
+        registry.register(LocalAPIModule())
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
