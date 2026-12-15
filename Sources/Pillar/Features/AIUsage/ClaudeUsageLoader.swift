@@ -18,7 +18,10 @@ final class ClaudeUsageLoader {
     @ObservationIgnored var setLiveEnabled: (Bool) -> Void = { _ in }
     @ObservationIgnored private var limitsFetchedAt: Date?
     /// After a 429 nothing is requested until this date (the endpoint is strict about repeated calls).
-    private(set) var blockedUntil: Date?
+    /// Persisted, so relaunching the app does not hammer the endpoint during a block.
+    private(set) var blockedUntil: Date? = UserDefaults.standard.object(forKey: "pillar.claudeLimitsBlockedUntil") as? Date {
+        didSet { UserDefaults.standard.set(blockedUntil, forKey: "pillar.claudeLimitsBlockedUntil") }
+    }
     @ObservationIgnored private var fetching = false
 
     /// Opt in: the next fetch makes macOS ask for Keychain access to Claude Code's login.
@@ -46,13 +49,31 @@ final class ClaudeUsageLoader {
 
     private(set) var tokenSaved = ClaudeTokenStore.hasToken
 
+    @ObservationIgnored private var retryTask: Task<Void, Never>?
+
+    /// One pending retry at most; it only fires if live limits are still switched on.
+    private func scheduleRetry(at date: Date) {
+        guard retryTask == nil else { return }
+        retryTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(max(date.timeIntervalSinceNow, 1) + 1))
+            guard let self, !Task.isCancelled else { return }
+            self.retryTask = nil
+            self.reloadLimits(force: true)
+        }
+    }
+
     func reloadLimits(force: Bool = false) {
         #if DEBUG
         if previewLocked { return }
         #endif
         guard liveEnabled() else { limits = .off; return }
         if fetching { return }
-        if let until = blockedUntil, until > Date() { return }
+        if let until = blockedUntil, until > Date() {
+            // Say so instead of silently doing nothing, and retry once when the pause is over.
+            if case .loaded = limits {} else { limits = .problem(.rateLimited(retryAfter: until.timeIntervalSinceNow)) }
+            scheduleRetry(at: until)
+            return
+        }
         // Automatic refreshes are spaced out; only an explicit tap may come sooner (but never during a block).
         if !force, let t = limitsFetchedAt, Date().timeIntervalSince(t) < 300 { return }
         if case .loaded = limits {} else { limits = .loading }
