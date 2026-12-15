@@ -12,7 +12,8 @@ enum ClaudeLimitsClient {
     enum Failure: Error, Equatable {
         case notSignedIn            // no Claude Code login in the Keychain
         case keychainDenied         // the user refused (or cancelled) the Keychain prompt
-        case loginExpired           // token expired or rejected: Claude Code must refresh it
+        case loginExpired           // Claude Code's saved login expired: Claude Code must refresh it
+        case tokenRejected          // the token the user pasted was refused (wrong, revoked, or lacks the scope)
         case rateLimited
         case unavailable(String)    // network or unexpected response
     }
@@ -24,11 +25,19 @@ enum ClaudeLimitsClient {
     /// Blocking (Keychain prompts can wait on the user): call from a background task.
     nonisolated static func fetch() async -> Result<ClaudeLimits, Failure> {
         let credentials: ClaudeLimitsParser.Credentials
-        switch readCredentials() {
-        case .success(let c): credentials = c
-        case .failure(let f): return .failure(f)
+        let usingPastedToken: Bool
+        if let pasted = ClaudeTokenStore.read() {
+            // A token the user gave Pillar takes priority; the Keychain of Claude Code is not touched.
+            credentials = .init(accessToken: pasted, expiresAt: nil, plan: nil)
+            usingPastedToken = true
+        } else {
+            usingPastedToken = false
+            switch readCredentials() {
+            case .success(let c): credentials = c
+            case .failure(let f): return .failure(f)
+            }
+            if let expiry = credentials.expiresAt, expiry <= Date() { return .failure(.loginExpired) }
         }
-        if let expiry = credentials.expiresAt, expiry <= Date() { return .failure(.loginExpired) }
 
         var request = URLRequest(url: endpoint, timeoutInterval: 15)
         request.setValue("Bearer \(credentials.accessToken)", forHTTPHeaderField: "Authorization")
@@ -46,7 +55,7 @@ enum ClaudeLimitsClient {
                     return .failure(.unavailable("Unexpected response from Anthropic."))
                 }
                 return .success(limits)
-            case 401, 403: return .failure(.loginExpired)
+            case 401, 403: return .failure(usingPastedToken ? .tokenRejected : .loginExpired)
             case 429: return .failure(.rateLimited)
             default: return .failure(.unavailable("Anthropic answered with HTTP \(status)."))
             }

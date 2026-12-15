@@ -191,6 +191,7 @@ struct ClaudeUsageCard: View {
         case .notSignedIn: "Sign in to Claude Code first."
         case .keychainDenied: "Keychain access was declined."
         case .loginExpired: "Claude login expired: open Claude Code once."
+        case .tokenRejected: "Token refused. Check it in Settings."
         case .rateLimited: "Rate limited, try again soon."
         case .unavailable: "Limits unavailable right now."
         }

@@ -217,3 +217,10 @@
 "Rate limited, try again soon." = "Rate limited, try again soon.";
 "Limits unavailable right now." = "Limits unavailable right now.";
 "Live Claude Limits" = "Live Claude Limits";
+"Claude token saved" = "Claude token saved";
+"Claude token" = "Claude token";
+"Paste from Clipboard" = "Paste from Clipboard";
+"Remove" = "Remove";
+"That does not look like a token." = "That does not look like a token.";
+"Token refused. Check it in Settings." = "Token refused. Check it in Settings.";
+"Optional. Run “claude setup-token” in Terminal, copy the token, then paste it here. It is stored in your Keychain and only sent to Anthropic to read your limits." = "Optional. Run “claude setup-token” in Terminal, copy the token, then paste it here. It is stored in your Keychain and only sent to Anthropic to read your limits.";

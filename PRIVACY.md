@@ -9,7 +9,7 @@ Pillar is local-first. There is no account, no analytics and no telemetry.
 | Clipboard (opt-in) | text/images/file paths you copy, stored under `~/Library/Application Support/Pillar`; password managers and concealed items are skipped | none |
 | Downloads (opt-in) | file names in `~/Downloads` | none |
 | AI Usage | token counts from `~/.claude/projects` (prompts are never read) | none |
-| Live Claude limits (opt-in, off by default) | Claude Code's login from your Keychain, used only as a bearer token | one request to `api.anthropic.com/api/oauth/usage` per refresh (at most every 2 min while the island is open). The token is held in memory for the request: never written, logged or refreshed by Pillar. Only the token is sent; no prompts, no file names. macOS asks for Keychain access first. The endpoint is not a documented public API and may change. |
+| Live Claude limits (opt-in, off by default) | Claude Code's login from your Keychain, used only as a bearer token | one request to `api.anthropic.com/api/oauth/usage` per refresh (at most every 2 min while the island is open). The token (Claude Code's, or one you paste in Settings, kept in Pillar's own Keychain item) is held in memory for the request: never written to files, logged or refreshed by Pillar. Only the token is sent; no prompts, no file names. macOS asks for Keychain access first. The endpoint is not a documented public API and may change. |
 | Developer API (opt-in) | nothing; accepts local requests on 127.0.0.1 | local only |
 | Command palette | installed app names, optional `commands.json` | opens a web search only when you pick one |
 

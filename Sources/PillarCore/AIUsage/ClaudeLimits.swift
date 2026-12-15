@@ -39,6 +39,9 @@ public enum ClaudeLimitsParser {
         public var accessToken: String
         public var expiresAt: Date?
         public var plan: String?
+        public init(accessToken: String, expiresAt: Date? = nil, plan: String? = nil) {
+            self.accessToken = accessToken; self.expiresAt = expiresAt; self.plan = plan
+        }
     }
 
     /// `{"claudeAiOauth": {"accessToken": …, "expiresAt": <ms since epoch>, "subscriptionType": …}}`

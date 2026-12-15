@@ -7,6 +7,7 @@ struct SettingsTab: View {
     let viewModel: IslandViewModel
 
     @State private var resetArmed = false
+    @State private var tokenMessage: String?
 
     private var store: SettingsStore { viewModel.settingsStore }
 
@@ -61,6 +62,9 @@ struct SettingsTab: View {
                         if store.settings.claudeLiveLimits { viewModel.claudeUsage.disconnectLive() } else { viewModel.claudeUsage.connectLive() }
                     }
                 }
+
+                section("Claude")
+                claudeTokenRow
 
                 section("Modules")
                 grid {
@@ -135,6 +139,29 @@ struct SettingsTab: View {
         }
         .scrollIndicators(.never)
         .foregroundStyle(.white)
+    }
+
+    /// Optional token from `claude setup-token`, stored in Pillar's own Keychain item.
+    private var claudeTokenRow: some View {
+        let usage = viewModel.claudeUsage
+        return VStack(alignment: .leading, spacing: 6) {
+            row("key.fill", .orange, usage.tokenSaved ? "Claude token saved" : "Claude token") {
+                HStack(spacing: 8) {
+                    cycleButton("Paste from Clipboard") {
+                        let text = NSPasteboard.general.string(forType: .string) ?? ""
+                        tokenMessage = usage.useToken(text) ? nil : "That does not look like a token."
+                    }
+                    if usage.tokenSaved {
+                        cycleButton("Remove") { usage.removeToken(); tokenMessage = nil }
+                    }
+                }
+            }
+            Text(tokenMessage.map { LocalizedStringKey($0) }
+                 ?? "Optional. Run “claude setup-token” in Terminal, copy the token, then paste it here. It is stored in your Keychain and only sent to Anthropic to read your limits.")
+                .font(.system(size: 10.5)).foregroundStyle(tokenMessage == nil ? Color.white.opacity(0.45) : .orange)
+                .padding(.horizontal, 14).padding(.bottom, 8)
+        }
+        .glassCard(cornerRadius: 14)
     }
 
     private var shapeLabel: LocalizedStringKey {

@@ -217,3 +217,10 @@
 "Rate limited, try again soon." = "Trop de requêtes, réessayez bientôt.";
 "Limits unavailable right now." = "Limites indisponibles pour le moment.";
 "Live Claude Limits" = "Limites Claude en direct";
+"Claude token saved" = "Jeton Claude enregistré";
+"Claude token" = "Jeton Claude";
+"Paste from Clipboard" = "Coller le presse-papiers";
+"Remove" = "Retirer";
+"That does not look like a token." = "Ce texte ne ressemble pas à un jeton.";
+"Token refused. Check it in Settings." = "Jeton refusé. Vérifiez-le dans Réglages.";
+"Optional. Run “claude setup-token” in Terminal, copy the token, then paste it here. It is stored in your Keychain and only sent to Anthropic to read your limits." = "Facultatif. Lancez « claude setup-token » dans le Terminal, copiez le jeton, puis collez-le ici. Il est stocké dans votre Trousseau et envoyé uniquement à Anthropic pour lire vos limites.";

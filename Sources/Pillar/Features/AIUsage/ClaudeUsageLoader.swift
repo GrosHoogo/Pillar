@@ -22,6 +22,26 @@ final class ClaudeUsageLoader {
     func connectLive() { setLiveEnabled(true); reloadLimits(force: true) }
     func disconnectLive() { setLiveEnabled(false); limits = .off }
 
+    /// Saves a token from the clipboard and connects with it. Returns false when the text is not a plausible token.
+    @discardableResult
+    func useToken(_ raw: String) -> Bool {
+        guard ClaudeTokenStore.save(raw) else { return false }
+        tokenSaved = true
+        setLiveEnabled(true)
+        limits = .off
+        reloadLimits(force: true)
+        return true
+    }
+
+    func removeToken() {
+        ClaudeTokenStore.remove()
+        tokenSaved = false
+        limits = .off
+        if liveEnabled() { reloadLimits(force: true) }
+    }
+
+    private(set) var tokenSaved = ClaudeTokenStore.hasToken
+
     func reloadLimits(force: Bool = false) {
         #if DEBUG
         if previewLocked { return }
