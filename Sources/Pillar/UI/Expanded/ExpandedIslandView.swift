@@ -162,30 +162,48 @@ struct MusicTab: View {
     }
 }
 
-/// Synced lyrics (opt-in; fetched from lrclib.net).
+/// Synced lyrics (opt-in; fetched from lrclib.net). The current line sits in the vertical and horizontal
+/// center, with the lines around it fading out symmetrically.
 struct LyricsPanel: View {
     let viewModel: IslandViewModel
     let track: NowPlayingTrack
 
+    /// Lines shown on each side of the current one.
+    private static let reach = 3
+
     var body: some View {
-        Card(title: "Lyrics", systemImage: "quote.bubble") {
+        Group {
             if !viewModel.settingsStore.settings.showLyrics {
-                Text("Show synced lyrics for the current track. This sends the artist, title, album and duration to lrclib.net.")
-                    .font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
-                Button("Show lyrics") { viewModel.settingsStore.update { $0.showLyrics = true } }
-                    .buttonStyle(.plain).font(.system(size: 12, weight: .semibold))
-                    .padding(.horizontal, 12).padding(.vertical, 6).glassCapsule()
+                message("Show synced lyrics for the current track. This sends the artist, title, album and duration to lrclib.net.") {
+                    Button("Show lyrics") { viewModel.settingsStore.update { $0.showLyrics = true } }
+                        .buttonStyle(.plain).font(.system(size: 13, weight: .semibold))
+                        .padding(.horizontal, 16).padding(.vertical, 8).glassCapsule()
+                }
             } else {
                 switch viewModel.nowPlaying.lyrics.phase {
                 case .off, .loading:
-                    ProgressView().controlSize(.small)
+                    ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
                 case .notFound:
-                    Text("No synced lyrics found for this track.").font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
+                    message("No synced lyrics found for this track.") { EmptyView() }
                 case .loaded(let lines):
                     lyricsList(lines)
                 }
             }
         }
+        .padding(.horizontal, 24).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .glassCard(cornerRadius: 20)
+        .foregroundStyle(.white)
+    }
+
+    private func message<Action: View>(_ text: LocalizedStringKey, @ViewBuilder action: () -> Action) -> some View {
+        VStack(spacing: 14) {
+            Image(systemName: "quote.bubble").font(.system(size: 26)).foregroundStyle(.white.opacity(0.4))
+            Text(text).font(.system(size: 13)).foregroundStyle(.white.opacity(0.65)).multilineTextAlignment(.center)
+                .frame(maxWidth: 360)
+            action()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func lyricsList(_ lines: [LyricLine]) -> some View {
@@ -193,21 +211,40 @@ struct LyricsPanel: View {
             let position = track.currentPosition(at: ctx.date)
             let current = position.flatMap { LRCParser.currentIndex(in: lines, at: $0) }
             let center = current ?? 0
-            let lower = max(center - 2, 0), upper = min(center + 4, lines.count - 1)
-            VStack(alignment: .leading, spacing: 9) {
-                ForEach(lower...upper, id: \.self) { i in
-                    let isCurrent = i == current
-                    Text(lines[i].text.isEmpty ? "♪" : lines[i].text)
-                        .font(.system(size: isCurrent ? 18 : 15, weight: .bold))
-                        .foregroundStyle(isCurrent ? Color.white : Color.white.opacity(0.35))
-                        .lineLimit(1)
-                        .animation(Motion.content, value: current)
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                ForEach(-Self.reach...Self.reach, id: \.self) { offset in
+                    slot(lines, index: center + offset, offset: offset, isCurrent: current != nil && offset == 0)
                 }
+                Spacer(minLength: 0)
                 if position == nil {
-                    Text("Allow controls to sync lyrics with playback.").font(.system(size: 10)).foregroundStyle(.white.opacity(0.45))
+                    Text("Allow controls to sync lyrics with playback.").font(.system(size: 10))
+                        .foregroundStyle(.white.opacity(0.45)).padding(.top, 6)
                 }
             }
+            .frame(maxWidth: .infinity)
         }
+    }
+
+    /// One fixed-height row, so the current line stays centered even near the start or end of the song.
+    @ViewBuilder
+    private func slot(_ lines: [LyricLine], index: Int, offset: Int, isCurrent: Bool) -> some View {
+        let height: CGFloat = offset == 0 ? 60 : 42
+        Group {
+            if lines.indices.contains(index) {
+                Text(lines[index].text.isEmpty ? "♪" : lines[index].text)
+                    .font(.system(size: isCurrent ? 22 : 16, weight: .bold))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .foregroundStyle(.white.opacity(isCurrent ? 1 : max(0.5 - 0.15 * Double(abs(offset) - 1), 0.12)))
+                    .animation(Motion.content, value: isCurrent)
+            } else {
+                Color.clear
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
     }
 }
 
