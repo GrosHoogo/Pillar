@@ -111,7 +111,7 @@ Requirements: **macOS 14 or later** (Liquid Glass needs macOS 26) and Xcode 16+ 
 
 ### Windows (early preview)
 
-A separate, smaller C# port lives in [`windows/`](windows/README.md): the same floating pill with music (any app that uses the Windows media controls), synced lyrics, clipboard history, timers, system stats and themes. It is a different codebase from the Mac app and is **much younger**: it is built and tested by CI, but it has not been run on a real Windows PC by its author yet. Read [`windows/README.md`](windows/README.md) before trying it.
+A separate, smaller C# port lives in [`windows/`](windows/README.md): the same floating pill with music (any app that uses the Windows media controls), synced lyrics, clipboard history, timers, weather, calendar, Claude usage, a command palette, a welcome tour, English and French, gestures and themes. It is a different codebase from the Mac app and is **much younger**: it is built and tested by CI, but it has not been run on a real Windows PC by its author yet. Read [`windows/README.md`](windows/README.md) before trying it.
 
 > If macOS blocks the first launch of an ad-hoc signed app, right-click it and choose **Open**.
 >

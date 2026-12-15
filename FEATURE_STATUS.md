@@ -6,9 +6,9 @@ Unit tests: 117 passing (logic in `PillarCore`). UI/visual behaviour has **not**
 
 ## Windows port (`windows/`, early preview)
 The Windows app is a separate C# / WPF codebase. Its logic (`Pillar.Core`: activities, island state machine, timers,
-lyrics parsing, clipboard store, persistence) is covered by 40 xUnit tests. The WPF interface is only **compiled** by
-the author (cross-compiled on a Mac) and built by the Windows CI job. It has **not been run on a real Windows PC yet**,
-so every UI row below is 🟡 at best.
+lyrics, clipboard store, weather, Claude usage and limits parsing, palette, gestures, battery and download rules, UI
+strings) is covered by 75 xUnit tests. The WPF interface is only **compiled** by the author (cross-compiled on a Mac)
+and built by the Windows CI job. It has **not been run on a real Windows PC yet**, so every UI row below is 🟡 at best.
 
 | Feature | Status | Notes |
 |---|---|---|
@@ -18,10 +18,24 @@ so every UI row below is 🟡 at best.
 | Synced lyrics (opt-in) | 🟡 | LRCLIB; sends artist, title, album, duration |
 | Clipboard history (opt-in) | 🟡 | Text and files only; sensitive formats and password managers skipped; no images/OCR yet |
 | Timers, Focus, breaks | 🟡 | Engine tested; notification + system sound on finish |
-| System stats (CPU, memory) | 🟡 | Sampled only while the Home tab is visible |
+| System stats (CPU, memory) | 🟡 | Sampled only while the Home tab is visible; shown as rings |
+| Home dashboard (weather · calendar + timer · system + Claude) | 🟡 | Same layout as the Mac app |
+| Weather (opt-in) | 🟡 | Parser ✅ tested; location through Windows' Geolocator; Open-Meteo with coordinates rounded to ~1 km; no place name (needs a map-service key) |
+| Calendar (opt-in) | 🟡 | `Windows.ApplicationModel.Appointments`. May be unavailable to unpackaged desktop apps or depend on how accounts are set up; the card says so instead of faking events. No event creation yet |
+| Claude local usage (5 h block, 7 days) | 🟡 | Log parser ✅ tested; estimate, labelled as such |
+| Claude real limits (opt-in) | 🟡 | Parser ✅ tested. Endpoint is undocumented; reads `%USERPROFILE%\.claude\.credentials.json`; 429 back-off persisted. The credentials file location on Windows is assumed from Claude Code's behaviour and **not verified** |
+| Command palette (Ctrl+Alt+K) | 🟡 | Fuzzy search, calculator, web search, Start-menu apps, clipboard, custom commands (URL/file only) ✅ engine tested |
+| Battery and download notices | 🟡 | Detectors ✅ tested; downloads announce completion only |
+| Microphone and speaker mute | 🟡 | Default devices through Core Audio; the microphone may not expose a mute control on every device |
+| Welcome tour | 🟡 | Four steps; not clicked through on Windows |
+| English / French (live switch) | 🟡 | Tables ✅ tested (same ids, every id used exists) |
+| Island shape (Automatic / Flat / Pill) | 🟡 | Geometry ✅ tested |
+| Gestures (two-finger swipes) | 🟡 | Recognizer ✅ tested. Scroll direction depends on the touchpad's settings; use "Reverse swipes" if inverted |
+| Modules on/off | 🟡 | Now Playing, Battery, Timers, Downloads, Clipboard |
 | Themes, size, collapse delay, launch at login | 🟡 | Per-user Run key |
-| Tray icon, single instance | 🟡 | |
-| Weather, calendar, battery notices, Claude limits, command palette, file shelf | 📋 | Not ported yet |
+| Tray icon, single instance | 🟡 | Localized menu |
+| Volume HUD | ⛔ | Windows has no supported way to replace its own volume overlay |
+| Notification history, file shelf, OCR, event creation, other AI providers | 📋 | Not ported yet |
 | Multi-monitor placement, installer, code signing | 📋 | |
 
 ## Island engine

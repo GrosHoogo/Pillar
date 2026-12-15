@@ -68,3 +68,18 @@ cross-compiles on macOS with `EnableWindowsTargeting`. **It has not been run on 
 clipboard, multi-monitor placement, installer/signing.
 **Next:** run it on a real PC and fix what the CI cannot see (DPI, focus behaviour, GSMTC edge cases), then port the
 missing modules.
+
+## Session 6 — Windows parity push
+Ported most of the remaining Mac app to the Windows app.
+**Core (tested):** weather (Open-Meteo parser, WMO codes), Claude Code log parser and aggregator, Claude limits parser,
+palette (fuzzy matcher, calculator, search engines, custom commands), swipe recognizer, battery and download detectors,
+settings, English/French tables, flat/pill geometry. 75 tests pass.
+**App:** weather and calendar cards (opt-in), Claude card (local estimate, optional real limits with persisted 429
+back-off), system rings, Mac-style three-column Home, header actions (palette, focus, mic, speaker, collapse), full
+Settings tab, four-step welcome tour, `Ctrl+Alt+K` palette window, two-finger swipes (WM_MOUSEHWHEEL and wheel events),
+flat/pill shapes, module switches, battery and download notices, live English/French, localized tray menu.
+**Not run on Windows.** Everything above was compiled on a Mac and is built by the Windows CI job only.
+**Not ported:** event/reminder creation, notification history, file shelf, OCR, volume HUD (no supported replacement
+API), multi-monitor placement, other AI providers, installer and signing.
+**Next:** run on a real PC and fix what CI cannot see (DPI, focus behaviour, calendar/location availability, where
+Claude Code stores its login, touchpad scroll direction).
