@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Windows: early preview of a C# / WPF port in `windows/` (floating pill, system Now Playing, lyrics, clipboard history, timers, system stats, themes), with its own CI workflow.
 - Island engine: floating non-activating panel, notch/virtual island, state machine, activity manager.
 - Modules: Battery, Volume/Output HUD, Now Playing (Music/Spotify), Timers & Pomodoro, Clipboard, Downloads, Developer API.
 - Command palette (⌃⌥K) with fuzzy search, calculator, web search, apps, clipboard, custom commands.

@@ -4,6 +4,26 @@ Legend: ✅ implemented & tested · 🟡 implemented, not fully verified · ⛔ 
 
 Unit tests: 117 passing (logic in `PillarCore`). UI/visual behaviour has **not** been verified by automated UI tests.
 
+## Windows port (`windows/`, early preview)
+The Windows app is a separate C# / WPF codebase. Its logic (`Pillar.Core`: activities, island state machine, timers,
+lyrics parsing, clipboard store, persistence) is covered by 40 xUnit tests. The WPF interface is only **compiled** by
+the author (cross-compiled on a Mac) and built by the Windows CI job. It has **not been run on a real Windows PC yet**,
+so every UI row below is 🟡 at best.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Floating pill, hover to open, collapse delay | 🟡 | Topmost, non-activating tool window; primary monitor only |
+| Activities, notices, music banner | 🟡 | Same state machine rules as the Mac app (tested) |
+| Now Playing + controls + scrubbing | 🟡 | System media controls (GSMTC): Spotify, Apple Music, browsers, VLC… |
+| Synced lyrics (opt-in) | 🟡 | LRCLIB; sends artist, title, album, duration |
+| Clipboard history (opt-in) | 🟡 | Text and files only; sensitive formats and password managers skipped; no images/OCR yet |
+| Timers, Focus, breaks | 🟡 | Engine tested; notification + system sound on finish |
+| System stats (CPU, memory) | 🟡 | Sampled only while the Home tab is visible |
+| Themes, size, collapse delay, launch at login | 🟡 | Per-user Run key |
+| Tray icon, single instance | 🟡 | |
+| Weather, calendar, battery notices, Claude limits, command palette, file shelf | 📋 | Not ported yet |
+| Multi-monitor placement, installer, code signing | 📋 | |
+
 ## Island engine
 | Feature | Status | Notes |
 |---|---|---|

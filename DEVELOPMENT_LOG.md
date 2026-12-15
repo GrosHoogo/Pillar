@@ -53,3 +53,18 @@ Liquid Glass SDK (compiled only on Swift 6.2+).
 only). They are not screen recordings.
 **Next:** file shelf, notifications, calendar/reminder creation, OCR/screenshot tools, Claude Code sessions via hooks,
 UI tests, signed/notarized release.
+
+## Session 5 — Windows port (`windows/`)
+Started a C# / .NET 8 port in the same repository, without touching the Mac app.
+**Done:** `Pillar.Core` (activities, island state machine and geometry, timer engine, LRC parser, clipboard store and
+privacy policy, atomic JSON persistence, settings) with 40 xUnit tests; `Pillar.App` (WPF): non-activating floating pill,
+hover to open/collapse with animation, Home / Music / Clipboard / Settings tabs, system Now Playing (GSMTC), LRCLIB
+lyrics (opt-in), opt-in clipboard history via `AddClipboardFormatListener`, timers and focus sessions, CPU/memory stats,
+themes, tray icon, single instance, launch at login. `.github/workflows/windows.yml` builds, tests and publishes an
+artifact on `windows-latest`.
+**Build/test:** `dotnet test` → 40 passed (on a Mac, net8.0 on the .NET 11 runtime with roll-forward). The WPF app
+cross-compiles on macOS with `EnableWindowsTargeting`. **It has not been run on Windows.**
+**Not ported:** weather, calendar, battery notices, Claude limits, command palette, file shelf, images and OCR in the
+clipboard, multi-monitor placement, installer/signing.
+**Next:** run it on a real PC and fix what the CI cannot see (DPI, focus behaviour, GSMTC edge cases), then port the
+missing modules.
