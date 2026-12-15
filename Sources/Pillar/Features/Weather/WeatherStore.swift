@@ -37,6 +37,9 @@ final class WeatherStore: NSObject, CLLocationManagerDelegate {
 
     /// Called when the island opens; refreshes at most every 20 minutes.
     func refreshIfNeeded() {
+        #if DEBUG
+        if debugLocked { return }
+        #endif
         guard isEnabled() else { phase = .off; return }
         if case .loaded = phase, let t = lastFetch, Date().timeIntervalSince(t) < 20 * 60 { return }
         guard phase != .locating, phase != .loading else { return }
@@ -55,7 +58,7 @@ final class WeatherStore: NSObject, CLLocationManagerDelegate {
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
         Task { @MainActor in
-            guard self.isEnabled() else { return }
+            guard self.isEnabled(), !self.isLocked else { return }
             switch status {
             case .authorizedAlways, .authorizedWhenInUse: self.phase = .locating; self.manager.requestLocation()
             case .denied, .restricted: self.phase = .denied
@@ -70,10 +73,19 @@ final class WeatherStore: NSObject, CLLocationManagerDelegate {
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        Task { @MainActor in self.phase = .failed }
+        Task { @MainActor in if !self.isLocked { self.phase = .failed } }
+    }
+
+    private var isLocked: Bool {
+        #if DEBUG
+        debugLocked
+        #else
+        false
+        #endif
     }
 
     private func fetch(_ location: CLLocation) {
+        guard !isLocked else { return }
         let fahrenheit = Locale.current.measurementSystem == .us
         guard let url = OpenMeteo.url(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude,
                                       fahrenheit: fahrenheit) else { phase = .failed; return }
@@ -84,7 +96,7 @@ final class WeatherStore: NSObject, CLLocationManagerDelegate {
             request.timeoutInterval = 15
             let data = try? await URLSession.shared.data(for: request).0
             let place = try? await CLGeocoder().reverseGeocodeLocation(location).first?.locality
-            guard !Task.isCancelled, let self else { return }
+            guard !Task.isCancelled, let self, !self.isLocked else { return }
             if let data, let forecast = OpenMeteo.parse(data) {
                 self.phase = .loaded(forecast, place: place)
                 self.lastFetch = Date()
@@ -96,6 +108,7 @@ final class WeatherStore: NSObject, CLLocationManagerDelegate {
 
     #if DEBUG
     /// Debug aid for offscreen layout snapshots only.
-    func debugShow(_ forecast: WeatherForecast, place: String) { phase = .loaded(forecast, place: place) }
+    func debugShow(_ forecast: WeatherForecast, place: String) { phase = .loaded(forecast, place: place); debugLocked = true }
+    @ObservationIgnored private var debugLocked = false
     #endif
 }

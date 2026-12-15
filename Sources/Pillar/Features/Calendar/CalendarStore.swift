@@ -41,6 +41,9 @@ final class CalendarStore {
     }
 
     func reload() {
+        #if DEBUG
+        if debugLocked { return }
+        #endif
         guard access == .granted else { return }
         let now = Date()
         let end = Calendar.current.date(byAdding: .day, value: 2, to: Calendar.current.startOfDay(for: now))!
@@ -52,6 +55,12 @@ final class CalendarStore {
             .map { Event(id: $0.eventIdentifier ?? UUID().uuidString, title: $0.title ?? "Untitled",
                          start: $0.startDate, end: $0.endDate, isAllDay: $0.isAllDay) }
     }
+
+    #if DEBUG
+    /// Debug aid for README renders only: fake events, no EventKit access.
+    func debugSet(events: [Event]) { access = .granted; self.events = events; debugLocked = true }
+    @ObservationIgnored private var debugLocked = false
+    #endif
 
     private func startObserving() {
         guard observer == nil else { return }

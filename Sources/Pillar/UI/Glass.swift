@@ -2,9 +2,22 @@ import SwiftUI
 
 /// Liquid Glass helpers. On macOS 26+ they use Apple's `glassEffect`; on macOS 14–15 they fall back to
 /// a translucent material with a hairline border so the layout stays identical.
+/// Offscreen renders (README media) cannot draw Liquid Glass, so debug snapshots use a flat dark approximation.
+enum GlassRendering {
+    #if DEBUG
+    nonisolated(unsafe) static var flat = false
+    #else
+    static let flat = false
+    #endif
+}
+
 extension View {
     @ViewBuilder
     func glass<S: Shape>(in shape: S, tint: Color? = nil, interactive: Bool = false) -> some View {
+        if GlassRendering.flat {
+            self.background(shape.fill((tint ?? .white).opacity(tint == nil ? 0.10 : 0.30)))
+                .overlay(shape.stroke(Color.white.opacity(0.13), lineWidth: 0.6))
+        } else {
         #if compiler(>=6.2)
         // The Liquid Glass APIs only exist in the macOS 26 SDK (Xcode 26 = Swift 6.2). Older toolchains,
         // e.g. CI images with Xcode 16, compile the fallback only.
@@ -16,6 +29,7 @@ extension View {
         #else
         self.modifier(FallbackGlass(shape: shape, tint: tint))
         #endif
+        }
     }
 
     func glassCard(cornerRadius: CGFloat = 18) -> some View {

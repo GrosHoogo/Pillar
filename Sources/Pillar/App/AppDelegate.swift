@@ -181,6 +181,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Uses the view's own drawing, so it needs no screen-recording permission.
     private func runSnapshotIfRequested() {
         let args = CommandLine.arguments
+        if args.contains(where: { $0.hasPrefix("--snapshot") }) {
+            // Snapshots must never read or write the real clipboard history: detach persistence and empty the
+            // in-memory copy the clipboard module restored at launch.
+            viewModel.clipboard.onChange = nil
+            for item in viewModel.clipboard.items { viewModel.clipboard.remove(id: item.id) }
+        }
+        if let sc = args.firstIndex(of: "--snapshot-scenes"), args.indices.contains(sc + 1) {
+            DemoData.renderScenes(into: URL(fileURLWithPath: args[sc + 1], isDirectory: true), settings: settings,
+                                  viewModel: viewModel, activities: activities)
+            return
+        }
         if let h = args.firstIndex(of: "--snapshot-home"), args.indices.contains(h + 1) {
             // Layout check with clearly fake weather data; the Claude card loads your real local logs.
             let tz = TimeZone.current, now = Date()
@@ -268,7 +279,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let m = args.firstIndex(of: "--snapshot-media"), args.indices.contains(m + 1) {
             // Renders the hover media card with a clearly fake sample track (debug aid only).
             let store = NowPlayingStore()
-            store.update(track: NowPlayingTrack(source: .spotify, title: "2 MUCH $ (feat. THE-DREAM)", artist: "Don Toliver",
+            store.update(track: NowPlayingTrack(source: .spotify, title: "Sample Track", artist: "Sample Artist",
                                                 duration: 182, state: .playing, position: 106))
             let size = IslandGeometry.size(for: .media, notch: CGSize(width: 179, height: 32))
             let view = MediaBannerView(store: store, notch: CGSize(width: 179, height: 32))

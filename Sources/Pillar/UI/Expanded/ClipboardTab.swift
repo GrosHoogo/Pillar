@@ -52,10 +52,15 @@ struct ClipboardTab: View {
         @Bindable var vm = viewModel
         return HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").font(.system(size: 12)).foregroundStyle(.white.opacity(0.45))
-            TextField("Search clipboard", text: $vm.clipboardQuery)
-                .textFieldStyle(.plain).font(.system(size: 14))
-                .focused($searchFocused)
-                .onSubmit { viewModel.copyClipboardRow(0) }
+            if GlassRendering.flat {
+                Text("Search clipboard").font(.system(size: 14)).foregroundStyle(.white.opacity(0.4))   // README renders cannot draw TextField
+                Spacer(minLength: 0)
+            } else {
+                TextField("Search clipboard", text: $vm.clipboardQuery)
+                    .textFieldStyle(.plain).font(.system(size: 14))
+                    .focused($searchFocused)
+                    .onSubmit { viewModel.copyClipboardRow(0) }
+            }
             if !viewModel.clipboardQuery.isEmpty {
                 Button { viewModel.clipboardQuery = "" } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.white.opacity(0.4))
@@ -81,19 +86,29 @@ struct ClipboardTab: View {
                     .font(.system(size: 12)).foregroundStyle(.white.opacity(0.5)).padding(.top, 6)
                 Spacer(minLength: 0)
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 2) {
-                        ForEach(Array(rows.prefix(50).enumerated()), id: \.element.id) { index, item in
-                            ClipboardRow(item: item, number: index < 9 ? index + 1 : nil,
-                                         copied: viewModel.lastCopiedID == item.id) { viewModel.copy(item) }
-                                .contextMenu {
-                                    Button(item.isPinned ? "Unpin" : "Pin") { viewModel.clipboard.togglePinned(id: item.id) }
-                                    Button("Delete", role: .destructive) { viewModel.clipboard.remove(id: item.id) }
-                                }
+                if GlassRendering.flat {
+                    // README renders cannot draw ScrollView: plain stack of the first rows.
+                    VStack(spacing: 2) {
+                        ForEach(Array(rows.prefix(5).enumerated()), id: \.element.id) { index, item in
+                            ClipboardRow(item: item, number: index + 1, copied: false) {}
                         }
                     }
+                    Spacer(minLength: 0)
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: 2) {
+                            ForEach(Array(rows.prefix(50).enumerated()), id: \.element.id) { index, item in
+                                ClipboardRow(item: item, number: index < 9 ? index + 1 : nil,
+                                             copied: viewModel.lastCopiedID == item.id) { viewModel.copy(item) }
+                                    .contextMenu {
+                                        Button(item.isPinned ? "Unpin" : "Pin") { viewModel.clipboard.togglePinned(id: item.id) }
+                                        Button("Delete", role: .destructive) { viewModel.clipboard.remove(id: item.id) }
+                                    }
+                            }
+                        }
+                    }
+                    .scrollIndicators(.never)
                 }
-                .scrollIndicators(.never)
             }
         }
     }

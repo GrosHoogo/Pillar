@@ -37,6 +37,16 @@ final class NowPlayingStore {
         if automation == .granted, track.position == nil { refreshPosition() }
     }
 
+    #if DEBUG
+    /// Debug aid for README renders only.
+    func debugSet(track: NowPlayingTrack, artwork: NSImage, lyrics lines: [LyricLine]) {
+        self.track = track
+        self.artwork = artwork
+        lyrics.debugSet(lines)
+        automation = .granted
+    }
+    #endif
+
     func refreshLyricsSetting() {
         if lyricsEnabled(), let track { lyrics.load(for: track) } else { lyrics.clear() }
     }
@@ -192,6 +202,10 @@ final class LyricsStore {
         key = nil
         phase = .off
     }
+
+    #if DEBUG
+    func debugSet(_ lines: [LyricLine]) { phase = .loaded(lines) }
+    #endif
 
     func load(for track: NowPlayingTrack) {
         let k = track.trackID ?? (track.title + "|" + track.artist)

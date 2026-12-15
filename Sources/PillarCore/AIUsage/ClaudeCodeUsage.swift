@@ -52,6 +52,7 @@ public struct UsageSummary: Equatable, Sendable {
         public var id: Date { day }
         public var day: Date
         public var usage: TokenUsage
+        public init(day: Date, usage: TokenUsage) { self.day = day; self.usage = usage }
     }
     public var today = TokenUsage()
     public var last7Days = TokenUsage()
@@ -60,6 +61,12 @@ public struct UsageSummary: Equatable, Sendable {
     public var recordCount = 0
     /// The 5-hour usage window containing the latest activity, if it is still running.
     public var block: SessionBlock?
+
+    public init(today: TokenUsage = TokenUsage(), last7Days: TokenUsage = TokenUsage(), days: [Day] = [],
+                byModel: [String: TokenUsage] = [:], recordCount: Int = 0, block: SessionBlock? = nil) {
+        self.today = today; self.last7Days = last7Days; self.days = days
+        self.byModel = byModel; self.recordCount = recordCount; self.block = block
+    }
 }
 
 /// An estimated 5-hour usage window, reconstructed from local logs (start rounded down to the hour).
@@ -68,6 +75,7 @@ public struct SessionBlock: Equatable, Sendable {
     public static let length: TimeInterval = 5 * 3600
     public var start: Date
     public var usage: TokenUsage
+    public init(start: Date, usage: TokenUsage) { self.start = start; self.usage = usage }
     public var end: Date { start.addingTimeInterval(Self.length) }
 }
 

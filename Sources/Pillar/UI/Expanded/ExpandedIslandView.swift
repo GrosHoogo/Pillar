@@ -92,10 +92,12 @@ struct ExpandedIslandView: View {
         GlassGroup(spacing: 8) {
             HStack(spacing: 8) {
                 iconButton("timer", "Start a focus session") { viewModel.startFocus() }
-                iconButton(viewModel.micMuted == true ? "mic.slash.fill" : "mic.fill", "Mute microphone",
-                           tint: viewModel.micMuted == true ? .red : nil) { viewModel.toggleMicrophone() }
-                iconButton(viewModel.outputMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", "Mute sound",
-                           tint: viewModel.outputMuted ? .red : nil) { viewModel.toggleOutputMute() }
+                let micMuted = viewModel.micMuted == true && !GlassRendering.flat       // README renders show neutral buttons
+                let outputMuted = viewModel.outputMuted && !GlassRendering.flat
+                iconButton(micMuted ? "mic.slash.fill" : "mic.fill", "Mute microphone",
+                           tint: micMuted ? .red : nil) { viewModel.toggleMicrophone() }
+                iconButton(outputMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", "Mute sound",
+                           tint: outputMuted ? .red : nil) { viewModel.toggleOutputMute() }
                 iconButton("chevron.up", "Collapse") { viewModel.forceCollapse() }
             }
         }

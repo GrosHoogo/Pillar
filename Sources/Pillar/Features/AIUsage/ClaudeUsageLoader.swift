@@ -95,7 +95,9 @@ final class ClaudeUsageLoader {
 
     #if DEBUG
     /// Debug aid for layout snapshots only; the values are obviously fake.
-    func injectPreview(_ l: ClaudeLimits) { limits = .loaded(l); phase = Self.load(); previewLocked = true }
+    func injectPreview(_ l: ClaudeLimits, summary: UsageSummary? = nil) {
+        limits = .loaded(l); phase = summary.map { .loaded($0) } ?? Self.load(); previewLocked = true
+    }
     @ObservationIgnored private var previewLocked = false
     #endif
 

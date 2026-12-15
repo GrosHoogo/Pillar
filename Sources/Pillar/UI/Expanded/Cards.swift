@@ -58,8 +58,13 @@ struct CalendarCard: View {
             if e.isCurrent(at: now) {
                 let left = Int(e.end.timeIntervalSince(now) / 60)
                 Text("\(left) min left").font(.system(size: 11)).foregroundStyle(.green)
-                ProgressView(value: now.timeIntervalSince(e.start), total: e.end.timeIntervalSince(e.start))
-                    .tint(.green).controlSize(.mini)
+                if GlassRendering.flat {
+                    // Offscreen README renders cannot draw ProgressView.
+                    ThinProgress(level: now.timeIntervalSince(e.start) / max(e.end.timeIntervalSince(e.start), 1), tint: .green)
+                } else {
+                    ProgressView(value: now.timeIntervalSince(e.start), total: e.end.timeIntervalSince(e.start))
+                        .tint(.green).controlSize(.mini)
+                }
             } else {
                 Text(e.isAllDay ? "All day" : e.start.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: L10n.locale)))
                     .font(.system(size: 11)).foregroundStyle(.pink)

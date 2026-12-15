@@ -135,11 +135,15 @@ struct NowPlayingCard: View {
             let live = track.progress(at: context.date) ?? 0
             HStack(spacing: 8) {
                 Text(format(track.currentPosition(at: context.date) ?? 0)).font(.system(size: 10).monospacedDigit())
-                Slider(value: Binding(get: { scrubValue ?? live }, set: { scrubValue = $0 }), in: 0...1) { editing in
-                    if !editing, let v = scrubValue { store.send(.seek(v * duration)); scrubValue = nil }
+                if GlassRendering.flat {
+                    ThinProgress(level: live)   // offscreen README renders cannot draw Slider
+                } else {
+                    Slider(value: Binding(get: { scrubValue ?? live }, set: { scrubValue = $0 }), in: 0...1) { editing in
+                        if !editing, let v = scrubValue { store.send(.seek(v * duration)); scrubValue = nil }
+                    }
+                    .controlSize(.mini)
+                    .disabled(duration == 0 || store.automation != .granted)
                 }
-                .controlSize(.mini)
-                .disabled(duration == 0 || store.automation != .granted)
                 Text(format(duration)).font(.system(size: 10).monospacedDigit())
             }
             .foregroundStyle(.white.opacity(0.7))
