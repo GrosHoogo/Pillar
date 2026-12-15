@@ -1,0 +1,34 @@
+name: Windows
+
+# Builds and tests the C# port under windows/. The macOS app has its own workflow (ci.yml).
+on:
+  push:
+    branches: [main]
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Toolchain
+        run: dotnet --info
+      - name: Build
+        run: dotnet build Pillar.Windows.sln -c Release
+      - name: Test
+        run: dotnet test tests/Pillar.Core.Tests -c Release --no-build
+      - name: Publish (framework-dependent, win-x64)
+        run: dotnet publish src/Pillar.App -c Release -r win-x64 --self-contained false -o publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pillar-windows-x64-preview
+          path: windows/publish
+          if-no-files-found: error
