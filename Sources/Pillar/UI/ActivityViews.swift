@@ -110,6 +110,7 @@ struct ExpandedView: View {
     let activities: [Activity]
     let nowPlaying: NowPlayingStore
     let onAction: (Activity, ActivityAction) -> Void
+    let quickActions: [QuickAction]
     let topInset: CGFloat
 
     var body: some View {
@@ -121,15 +122,15 @@ struct ExpandedView: View {
                 ForEach(others.prefix(2)) { a in ActivityRow(activity: a) { onAction(a, $0) } }
                 Spacer(minLength: 0)
             } else if others.isEmpty {
-                VStack(spacing: 6) {
-                    Image(systemName: "sparkles").font(.title2).foregroundStyle(.white.opacity(0.5))
-                    Text("Nothing happening right now")
-                        .font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.6))
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ForEach(others.prefix(4)) { a in ActivityRow(activity: a) { onAction(a, $0) } }
+                Text("All quiet. Start something:")
+                    .font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.55))
+                    .frame(maxWidth: .infinity)
+                QuickActionRow(actions: quickActions)
                 Spacer(minLength: 0)
+            } else {
+                ForEach(others.prefix(3)) { a in ActivityRow(activity: a) { onAction(a, $0) } }
+                Spacer(minLength: 0)
+                QuickActionRow(actions: quickActions)
             }
         }
         .padding(.horizontal, 22)
@@ -162,6 +163,28 @@ struct ActivityRow: View {
                         .frame(width: 26, height: 26)
                         .background(.white.opacity(0.14), in: Circle())
                         .foregroundStyle(action.isDestructive ? Color.red : .white)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(action.title)
+            }
+        }
+    }
+}
+
+struct QuickActionRow: View {
+    let actions: [QuickAction]
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ForEach(actions) { action in
+                Button { action.perform() } label: {
+                    VStack(spacing: 5) {
+                        Image(systemName: action.systemImage).font(.system(size: 16, weight: .medium))
+                        Text(action.title).font(.system(size: 10, weight: .medium)).lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .foregroundStyle(.white)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(action.title)

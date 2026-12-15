@@ -3,6 +3,14 @@ import Observation
 import PillarCore
 import SwiftUI
 
+/// A one-tap shortcut shown on the expanded island's home screen.
+struct QuickAction: Identifiable {
+    let id: String
+    let title: String
+    let systemImage: String
+    let perform: @MainActor () -> Void
+}
+
 /// Bridges the pure core (state machine, activities, settings) to the island UI and window.
 @MainActor
 @Observable
@@ -14,6 +22,8 @@ final class IslandViewModel {
     private(set) var machine: IslandStateMachine
     private(set) var notch: CGSize?
     private(set) var notice: IslandNotice?
+    /// Shortcuts for the home screen; set by the app delegate.
+    var quickActions: [QuickAction] = []
 
     /// Size the SwiftUI content animates to.
     private(set) var contentSize: CGSize

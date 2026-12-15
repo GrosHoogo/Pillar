@@ -82,6 +82,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsWindow?.makeKeyAndOrderFront(nil)
     }
 
+    /// Quick actions only act if the Timers module is enabled; otherwise they tell the user.
+    private func startTimer(minutes: Int) {
+        guard registry.running.contains("timers") else { return notifyTimersOff() }
+        timers.startCountdown(minutes: minutes)
+    }
+
+    private func startFocus() {
+        guard registry.running.contains("timers") else { return notifyTimersOff() }
+        timers.startFocus()
+    }
+
+    private func notifyTimersOff() {
+        viewModel.presentNotice(IslandNotice(title: "Timers are off", subtitle: "Enable them in Settings › Modules", systemImage: "timer"))
+    }
+
     func showPalette() { palette.toggle() }
 
     private func setUpPalette() {
@@ -110,6 +125,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             PaletteCommand(id: "timer.25", title: "Start 25 minute timer", systemImage: "timer", keywords: ["countdown"]) { [weak self] in self?.timers.startCountdown(minutes: 25) },
             PaletteCommand(id: "timer.focus", title: "Start Pomodoro focus", systemImage: "brain.head.profile", keywords: ["pomodoro", "focus"]) { [weak self] in self?.timers.startFocus() },
             PaletteCommand(id: "pillar.quit", title: "Quit Pillar", systemImage: "power", keywords: ["exit"]) { NSApp.terminate(nil) },
+        ]
+        viewModel.quickActions = [
+            QuickAction(id: "t5", title: "5 min", systemImage: "timer") { [weak self] in self?.startTimer(minutes: 5) },
+            QuickAction(id: "t25", title: "25 min", systemImage: "timer") { [weak self] in self?.startTimer(minutes: 25) },
+            QuickAction(id: "focus", title: "Focus", systemImage: "brain.head.profile") { [weak self] in self?.startFocus() },
+            QuickAction(id: "palette", title: "Search", systemImage: "magnifyingglass") { [weak self] in
+                self?.viewModel.collapse(); self?.palette.show()
+            },
+            QuickAction(id: "settings", title: "Settings", systemImage: "gearshape") { [weak self] in
+                self?.viewModel.collapse(); self?.showSettings()
+            },
         ]
         if !palette.isHotKeyRegistered { log.warning("Could not register ⌃⌥K (already in use?)") }
     }
