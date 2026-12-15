@@ -98,7 +98,9 @@ Pillar can show the same 5-hour and weekly percentages you see in Claude, with t
 
 ## Install
 
-There is no signed release yet (it needs an Apple Developer ID; see the roadmap). For now, build it yourself — it takes a minute.
+**Download:** the [Releases page](https://github.com/GrosHoogo/Pillar/releases) offers `Pillar-<version>.dmg` for macOS and `Pillar-Setup-<version>.exe` for Windows, once the first release is published. The builds are **not signed or notarized** yet (that needs paid developer accounts): macOS asks you to confirm the first launch (right-click > Open) and Windows SmartScreen may warn (More info > Run anyway). Check your download against `SHA256SUMS.txt`. Details in [`docs/RELEASING.md`](docs/RELEASING.md).
+
+Or build it yourself — it takes a minute.
 
 ```bash
 git clone https://github.com/GrosHoogo/Pillar.git
@@ -111,7 +113,7 @@ Requirements: **macOS 14 or later** (Liquid Glass needs macOS 26) and Xcode 16+ 
 
 ### Windows (early preview)
 
-A separate, smaller C# port lives in [`windows/`](windows/README.md): the same floating pill with music (any app that uses the Windows media controls), synced lyrics, clipboard history, timers, weather, calendar, Claude usage, a command palette, a welcome tour, English and French, gestures and themes. It is a different codebase from the Mac app and is **much younger**: it is built and tested by CI, but it has not been run on a real Windows PC by its author yet. Read [`windows/README.md`](windows/README.md) before trying it.
+Install with `Pillar-Setup-<version>.exe` (per-user, no administrator rights) or run the single-file `Pillar-<version>-portable-win-x64.exe`; nothing else to install. A separate, smaller C# port lives in [`windows/`](windows/README.md): the same floating pill with music (any app that uses the Windows media controls), synced lyrics, clipboard history, timers, weather, calendar, Claude usage, a command palette, a welcome tour, English and French, gestures and themes. It is a different codebase from the Mac app and is **much younger**: it is built and tested by CI, but it has not been run on a real Windows PC by its author yet. Read [`windows/README.md`](windows/README.md) before trying it.
 
 > If macOS blocks the first launch of an ad-hoc signed app, right-click it and choose **Open**.
 >

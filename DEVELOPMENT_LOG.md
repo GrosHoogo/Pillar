@@ -83,3 +83,13 @@ flat/pill shapes, module switches, battery and download notices, live English/Fr
 API), multi-monitor placement, other AI providers, installer and signing.
 **Next:** run on a real PC and fix what CI cannot see (DPI, focus behaviour, calendar/location availability, where
 Claude Code stores its login, touchpad scroll direction).
+
+## Session 7 — Packaging
+Added `Scripts/make-dmg.sh` (stages Pillar.app + an Applications shortcut + a first-launch note, `hdiutil create`, `hdiutil
+verify`); verified locally that the DMG mounts, contains the stamped version (0.1.0) and a valid ad-hoc signature.
+`make-app.sh` now stamps `PILLAR_VERSION` into the bundle. Windows: version metadata in the csproj, a self-contained
+single-file `dotnet publish` (78 MB `Pillar.exe`, cross-published from the Mac, PE32+ x64, **never run**), an Inno Setup script
+(`windows/installer/Pillar.iss`: per-user, EN/FR, closes a running instance via the app mutex, optional autostart) and
+`.github/workflows/release.yml` (tag `v*` builds both platforms and creates a draft release with SHA256SUMS).
+**Not verified:** the Inno Setup script and the release workflow have not run yet. **Not done:** Developer ID signing,
+notarization, Windows code signing, Sparkle, Homebrew (they need paid credentials; documented in `docs/RELEASING.md`).

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Distribution: `Scripts/make-dmg.sh` for a macOS DMG, a self-contained single-file Windows exe, an Inno Setup per-user installer and a tag-triggered `release.yml` that creates a draft GitHub release with checksums. All unsigned; see `docs/RELEASING.md`.
 - Windows: early preview of a C# / WPF port in `windows/` with its own CI workflow: floating pill, system Now Playing, lyrics, clipboard history, timers, the three-column Home (weather, calendar, system, Claude usage and limits), command palette, welcome tour, English/French, gestures, island shapes and themes.
 - Island engine: floating non-activating panel, notch/virtual island, state machine, activity manager.
 - Modules: Battery, Volume/Output HUD, Now Playing (Music/Spotify), Timers & Pomodoro, Clipboard, Downloads, Developer API.
