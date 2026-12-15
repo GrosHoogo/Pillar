@@ -72,7 +72,7 @@ extension CaseIterable where Self: Equatable {
 /// User preferences. Decoding is tolerant so older/newer files never crash the app.
 public struct PillarSettings: Codable, Equatable, Sendable {
     /// Seconds the pointer must be away before the island collapses.
-    public var autoCollapseDelay: Double = 0.2
+    public var autoCollapseDelay: Double = 0.3
     public var display: DisplayPreference = .automatic
     /// Multiplier applied to island sizes (clamped by `IslandGeometry`).
     public var sizeScale: Double = 1.0

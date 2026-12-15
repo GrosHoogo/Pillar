@@ -59,7 +59,7 @@ final class IslandViewModel {
     @ObservationIgnored private var noticeTask: Task<Void, Never>?
     @ObservationIgnored private var mediaTask: Task<Void, Never>?
 
-    static let transitionDuration: Duration = .milliseconds(320)
+    static let transitionDuration: Duration = .milliseconds(420)
 
     init(activities: ActivityManager, settingsStore: SettingsStore, nowPlaying: NowPlayingStore,
          timers: TimerEngine, clipboard: ClipboardStore) {
@@ -328,13 +328,13 @@ enum Motion {
     static var island: Animation {
         NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
             ? .easeInOut(duration: 0.15)
-            : .spring(response: 0.42, dampingFraction: 0.78)
+            : .spring(response: 0.52, dampingFraction: 0.82)
     }
     /// Closing is quicker than opening so the island gets out of the way promptly.
     static var collapse: Animation {
         NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
             ? .easeInOut(duration: 0.1)
-            : .spring(response: 0.26, dampingFraction: 0.9)
+            : .spring(response: 0.38, dampingFraction: 0.9)
     }
     static var content: Animation {
         NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? .easeInOut(duration: 0.1) : .smooth(duration: 0.25)
