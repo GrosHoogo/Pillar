@@ -23,6 +23,8 @@ Unit tests: 88 passing (logic in `PillarCore`). UI/visual behaviour has **not** 
 | Replace Apple's volume popup (opt-in) | 🟡 | Event tap on volume/mute keys + Core Audio; needs Accessibility. Built, not yet verified by the maintainer. |
 | Brightness / keyboard backlight HUD | ⛔ | No public API for brightness-change events. |
 | Now Playing (Music, Spotify) | 🟡 | Parser/commands ✅ tested; live playback, controls and artwork unverified. Controls/artwork need Automation permission. |
+| Spotify artwork without permission (oEmbed), track-change banner, compact artwork + waveform | 🟡 | Network endpoints verified with real requests; visuals unverified. |
+| Synced lyrics (LRCLIB, opt-in) | 🟡 | Parser ✅ tested; live endpoint verified; UI unverified. Sync needs a known playhead (Spotify: yes; Music: needs Automation). |
 | System-wide Now Playing, favorites, shuffle/repeat UI, app volume | 📋 | System API is private; `setShuffle` command exists, no UI. |
 | Timers, stopwatch, Pomodoro, history, streak | ✅ | Engine unit-tested (wall-clock based); menu/island controls 🟡. |
 | Clipboard history (opt-in) | 🟡 | Store/classifier/privacy ✅ tested; monitor + palette search unverified live. No auto-paste (needs Accessibility). No Maccy/Alfred import yet. |

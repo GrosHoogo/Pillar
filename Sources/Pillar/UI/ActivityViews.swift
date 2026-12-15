@@ -34,17 +34,28 @@ struct ActivityGlyph: View {
 }
 
 /// Compact layout: indicators flank the notch (leading = top activity, trailing = others).
+/// A playing track shows its artwork on the left and an animated waveform on the right.
 struct CompactActivityView: View {
     let activities: [Activity]
     let notch: CGSize?
+    let nowPlaying: NowPlayingStore
+
+    private var isMusicFirst: Bool { activities.first?.id == NowPlayingModule.activityID }
 
     var body: some View {
         HStack(spacing: 0) {
-            if let first = activities.first { ActivityGlyph(activity: first) }
+            if let first = activities.first {
+                if isMusicFirst { ArtworkThumb(store: nowPlaying, size: 22) } else { ActivityGlyph(activity: first) }
+            }
             Spacer(minLength: (notch?.width ?? 0))
             HStack(spacing: 6) {
+                if isMusicFirst {
+                    Image(systemName: "waveform")
+                        .font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
+                        .symbolEffect(.variableColor.iterative, isActive: nowPlaying.track?.isPlaying == true)
+                }
                 ForEach(activities.dropFirst().prefix(3)) { ActivityGlyph(activity: $0, size: 16) }
-                if activities.count == 1, let p = activities.first?.progress {
+                if activities.count == 1, !isMusicFirst, let p = activities.first?.progress {
                     Text(p, format: .percent.precision(.fractionLength(0)))
                         .font(.system(size: 11, weight: .medium).monospacedDigit())
                         .foregroundStyle(.white.opacity(0.8))
@@ -55,6 +66,67 @@ struct CompactActivityView: View {
         }
         .padding(.horizontal, 14)
         .frame(maxHeight: .infinity)
+    }
+}
+
+struct ArtworkThumb: View {
+    let store: NowPlayingStore
+    var size: CGFloat
+
+    var body: some View {
+        Group {
+            if let image = store.artwork {
+                Image(nsImage: image).resizable().scaledToFill()
+            } else {
+                ZStack { Color.white.opacity(0.15); Image(systemName: "music.note").font(.system(size: size * 0.5)).foregroundStyle(.white.opacity(0.7)) }
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
+    }
+}
+
+/// Banner shown briefly when the track changes: artwork, title, artist, progress and controls.
+struct MediaBannerView: View {
+    let store: NowPlayingStore
+    let notch: CGSize?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer().frame(height: notch?.height ?? 32)
+            if let track = store.track {
+                VStack(spacing: 8) {
+                    HStack(spacing: 12) {
+                        ArtworkThumb(store: store, size: 52)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(track.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                            Text(track.artist).font(.system(size: 11)).foregroundStyle(.white.opacity(0.65)).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        HStack(spacing: 14) {
+                            control("backward.fill", .previous, size: 13)
+                            control(track.isPlaying ? "pause.fill" : "play.fill", .playPause, size: 17)
+                            control("forward.fill", .next, size: 13)
+                        }
+                    }
+                    TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                        if let p = track.progress(at: ctx.date) { GaugeBar(level: p) }
+                        else { Color.clear.frame(height: 10) }
+                    }
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 18)
+                .padding(.bottom, 12)
+            }
+        }
+    }
+
+    private func control(_ symbol: String, _ command: PlayerCommand, size: CGFloat) -> some View {
+        Button {
+            if store.automation != .granted { store.requestControlPermission() }
+            if store.automation == .granted { store.send(command) }
+        } label: { Image(systemName: symbol).font(.system(size: size)) }
+        .buttonStyle(.plain)
     }
 }
 

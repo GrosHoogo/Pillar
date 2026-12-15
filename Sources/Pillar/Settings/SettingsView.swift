@@ -52,6 +52,7 @@ struct SettingsView: View {
                     Text(store.settings.autoCollapseDelay, format: .number.precision(.fractionLength(1))) + Text(" s")
                 }
             }
+            Toggle("Show synced lyrics (fetched from lrclib.net)", isOn: binding(\.showLyrics))
             Button("Reset all settings", role: .destructive) { store.reset() }
         }
         .formStyle(.grouped)

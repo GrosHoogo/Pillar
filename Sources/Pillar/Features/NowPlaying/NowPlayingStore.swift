@@ -12,6 +12,10 @@ final class NowPlayingStore {
     private(set) var artwork: NSImage?
     private(set) var automation: AutomationStatus = .unknown
 
+    let lyrics = LyricsStore()
+    /// Wired by the app: whether the user opted in to lyrics.
+    @ObservationIgnored var lyricsEnabled: () -> Bool = { false }
+
     @ObservationIgnored private var artworkTask: Task<Void, Never>?
     @ObservationIgnored private var artworkKey: String?
 
@@ -20,8 +24,12 @@ final class NowPlayingStore {
         self.track = track
         guard let track else { artwork = nil; artworkKey = nil; return }
         let key = track.trackID ?? track.title
-        if key != previousID || artworkKey != key { loadArtwork(for: track, key: key) }
+        if key != previousID || artworkKey != key { loadArtwork(for: track, key: key); refreshLyricsSetting() }
         if automation == .granted, track.position == nil { refreshPosition() }
+    }
+
+    func refreshLyricsSetting() {
+        if lyricsEnabled(), let track { lyrics.load(for: track) } else { lyrics.clear() }
     }
 
     // MARK: Control (requires macOS Automation permission for the player app)
@@ -75,18 +83,74 @@ final class NowPlayingStore {
         artworkTask?.cancel()
         artwork = nil
         artworkKey = key
-        guard automation == .granted, isRunning(track.source) else { return }
         switch track.source {
+        case .spotify:
+            // Public oEmbed endpoint: no Spotify account and no Automation permission required.
+            if let oembed = NowPlayingOnline.spotifyOEmbedURL(trackID: track.trackID) {
+                artworkTask = Task { [weak self] in
+                    guard let (meta, _) = try? await URLSession.shared.data(from: oembed),
+                          let thumb = NowPlayingOnline.spotifyThumbnail(fromOEmbed: meta),
+                          let (data, _) = try? await URLSession.shared.data(from: thumb),
+                          !Task.isCancelled, let image = NSImage(data: data) else { return }
+                    if self?.artworkKey == key { self?.artwork = image }
+                }
+            } else if automation == .granted, isRunning(.spotify) {
+                let r = AppleScriptRunner.run("tell application \"Spotify\" to return artwork url of current track")
+                guard r.status == .ok, let s = r.descriptor?.stringValue, let url = URL(string: s), url.scheme == "https" else { return }
+                artworkTask = Task { [weak self] in
+                    guard let (data, _) = try? await URLSession.shared.data(from: url),
+                          !Task.isCancelled, let image = NSImage(data: data) else { return }
+                    if self?.artworkKey == key { self?.artwork = image }
+                }
+            }
         case .appleMusic:
+            // Apple Music publishes no artwork URL; reading it needs Automation permission.
+            guard automation == .granted, isRunning(.appleMusic) else { return }
             let r = AppleScriptRunner.run("tell application \"Music\" to return raw data of artwork 1 of current track")
             if r.status == .ok, let data = r.descriptor?.data, let image = NSImage(data: data) { artwork = image }
-        case .spotify:
-            let r = AppleScriptRunner.run("tell application \"Spotify\" to return artwork url of current track")
-            guard r.status == .ok, let s = r.descriptor?.stringValue, let url = URL(string: s), url.scheme == "https" else { return }
-            artworkTask = Task { [weak self] in
-                guard let (data, _) = try? await URLSession.shared.data(from: url),
-                      !Task.isCancelled, let image = NSImage(data: data) else { return }
-                if self?.artworkKey == key { self?.artwork = image }
+        }
+    }
+}
+
+/// Synced lyrics from lrclib.net, fetched only when the user opts in.
+@MainActor
+@Observable
+final class LyricsStore {
+    enum Phase: Equatable { case off, loading, loaded([LyricLine]), notFound }
+    private(set) var phase: Phase = .off
+
+    @ObservationIgnored private var key: String?
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var cache: [String: [LyricLine]] = [:]
+
+    func clear() {
+        task?.cancel()
+        key = nil
+        phase = .off
+    }
+
+    func load(for track: NowPlayingTrack) {
+        let k = track.trackID ?? (track.title + "|" + track.artist)
+        if k == key, phase != .off { return }
+        key = k
+        task?.cancel()
+        if let cached = cache[k] { phase = .loaded(cached); return }
+        guard let url = NowPlayingOnline.lrclibURL(artist: track.artist, title: track.title, album: track.album, duration: track.duration) else {
+            phase = .notFound
+            return
+        }
+        phase = .loading
+        task = Task { [weak self] in
+            var request = URLRequest(url: url)
+            request.setValue("Pillar/0.1 (macOS)", forHTTPHeaderField: "User-Agent")
+            request.timeoutInterval = 10
+            let data = try? await URLSession.shared.data(for: request).0
+            guard !Task.isCancelled, let self, self.key == k else { return }
+            if let data, let lines = NowPlayingOnline.syncedLyrics(fromLRCLIB: data) {
+                self.cache[k] = lines
+                self.phase = .loaded(lines)
+            } else {
+                self.phase = .notFound
             }
         }
     }

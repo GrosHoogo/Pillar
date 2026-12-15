@@ -73,4 +73,17 @@ final class IslandStateMachineTests: XCTestCase {
         settle(&m)
         XCTAssertEqual(m.state, .settled(.expanded))
     }
+
+    func testMediaBannerPrecedence() {
+        var m = IslandStateMachine()
+        m.send(.activityCountChanged(1))
+        m.send(.mediaPosted); settle(&m)
+        XCTAssertEqual(m.state, .settled(.media))
+        m.send(.notificationPosted); settle(&m)
+        XCTAssertEqual(m.state, .settled(.notification))
+        m.send(.notificationDismissed); settle(&m)
+        XCTAssertEqual(m.state, .settled(.media))
+        m.send(.mediaDismissed); settle(&m)
+        XCTAssertEqual(m.state, .settled(.compact))
+    }
 }

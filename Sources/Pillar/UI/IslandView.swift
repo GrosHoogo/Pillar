@@ -60,9 +60,11 @@ struct IslandView: View {
         case .idle:
             Color.clear
         case .compact, .multiActivity:
-            CompactActivityView(activities: viewModel.activities.activities, notch: viewModel.notch)
+            CompactActivityView(activities: viewModel.activities.activities, notch: viewModel.notch, nowPlaying: viewModel.nowPlaying)
         case .notification:
             if let notice = viewModel.notice { NoticeView(notice: notice, notch: viewModel.notch) }
+        case .media:
+            MediaBannerView(store: viewModel.nowPlaying, notch: viewModel.notch)
         case .expanded:
             ExpandedIslandView(viewModel: viewModel)
         }

@@ -31,7 +31,7 @@ struct NowPlayingCard: View {
                 Spacer(minLength: 0)
                 controls
             }
-            if store.automation == .granted { scrubber } else { permissionHint }
+            progressSection
         }
     }
 
@@ -39,7 +39,7 @@ struct NowPlayingCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) { artwork; titles }
             HStack { Spacer(minLength: 0); controls; Spacer(minLength: 0) }
-            if store.automation == .granted { scrubber } else { permissionHint }
+            progressSection
         }
     }
 
@@ -83,6 +83,13 @@ struct NowPlayingCard: View {
         if store.automation == .granted { action() }
     }
 
+    /// Progress is shown whenever the player reports a position (Spotify does); scrubbing needs Automation.
+    @ViewBuilder
+    private var progressSection: some View {
+        if store.automation == .granted || track.position != nil { scrubber }
+        if store.automation != .granted { permissionHint }
+    }
+
     private var scrubber: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let duration = track.duration ?? 0
@@ -93,7 +100,7 @@ struct NowPlayingCard: View {
                     if !editing, let v = scrubValue { store.send(.seek(v * duration)); scrubValue = nil }
                 }
                 .controlSize(.mini)
-                .disabled(duration == 0)
+                .disabled(duration == 0 || store.automation != .granted)
                 Text(format(duration)).font(.system(size: 10).monospacedDigit())
             }
             .foregroundStyle(.white.opacity(0.7))

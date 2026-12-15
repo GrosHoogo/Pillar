@@ -6,6 +6,8 @@ public enum IslandMode: Equatable, Sendable {
     case compact
     case expanded
     case notification
+    /// Track-change banner with artwork, progress and controls.
+    case media
     case multiActivity
 }
 

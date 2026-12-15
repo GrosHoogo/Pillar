@@ -38,6 +38,7 @@ final class IslandViewModel {
     @ObservationIgnored private var shrinkTask: Task<Void, Never>?
     @ObservationIgnored private var transitionTask: Task<Void, Never>?
     @ObservationIgnored private var noticeTask: Task<Void, Never>?
+    @ObservationIgnored private var mediaTask: Task<Void, Never>?
 
     static let transitionDuration: Duration = .milliseconds(450)
 
@@ -52,6 +53,7 @@ final class IslandViewModel {
         let size = IslandGeometry.size(for: .idle, notch: nil, scale: settingsStore.settings.sizeScale)
         contentSize = size
         windowSize = size
+        nowPlaying.lyricsEnabled = { [weak settingsStore] in settingsStore?.settings.showLyrics == true }
         activities.onChange = { [weak self] in
             guard let self else { return }
             self.send(.activityCountChanged(self.activities.count))
@@ -68,6 +70,7 @@ final class IslandViewModel {
 
     func settingsChanged() {
         machine.hoverExpands = settingsStore.settings.hoverToExpand
+        nowPlaying.refreshLyricsSetting()
         syncState()
         applyLayout(animated: false)
     }
@@ -103,6 +106,17 @@ final class IslandViewModel {
             guard !Task.isCancelled else { return }
             self?.notice = nil
             self?.send(.notificationDismissed)
+        }
+    }
+
+    /// Brief now-playing banner (artwork, progress, controls), shown when the track changes.
+    func presentMediaBanner(duration: Duration = .seconds(5)) {
+        send(.mediaPosted)
+        mediaTask?.cancel()
+        mediaTask = Task { [weak self] in
+            try? await Task.sleep(for: duration)
+            guard !Task.isCancelled else { return }
+            self?.send(.mediaDismissed)
         }
     }
 

@@ -36,10 +36,14 @@ public struct ModuleDescriptor: Equatable, Sendable, Identifiable {
 public struct ModuleContext {
     public let activities: ActivityManager
     public let presentNotice: (IslandNotice) -> Void
+    /// Shows the track-change media banner.
+    public let presentMedia: () -> Void
 
-    public init(activities: ActivityManager, presentNotice: @escaping (IslandNotice) -> Void) {
+    public init(activities: ActivityManager, presentNotice: @escaping (IslandNotice) -> Void,
+                presentMedia: @escaping () -> Void = {}) {
         self.activities = activities
         self.presentNotice = presentNotice
+        self.presentMedia = presentMedia
     }
 }
 

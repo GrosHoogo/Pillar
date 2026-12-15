@@ -20,13 +20,15 @@ public struct PillarSettings: Codable, Equatable, Sendable {
     public var sizeScale: Double = 1.0
     public var horizontalOffset: Double = 0
     public var onboardingCompleted = false
+    /// Fetch synced lyrics from lrclib.net (sends artist/title/album/duration of the current track). Off by default.
+    public var showLyrics = false
     /// Explicit per-module choices (module id → enabled). Missing ids use the module default.
     public var moduleOverrides: [String: Bool] = [:]
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case hoverToExpand, autoCollapseDelay, display, sizeScale, horizontalOffset, onboardingCompleted, moduleOverrides
+        case hoverToExpand, autoCollapseDelay, display, sizeScale, horizontalOffset, onboardingCompleted, moduleOverrides, showLyrics
     }
 
     public init(from decoder: Decoder) throws {
@@ -38,6 +40,7 @@ public struct PillarSettings: Codable, Equatable, Sendable {
         sizeScale = try c.decodeIfPresent(Double.self, forKey: .sizeScale) ?? d.sizeScale
         horizontalOffset = try c.decodeIfPresent(Double.self, forKey: .horizontalOffset) ?? d.horizontalOffset
         onboardingCompleted = try c.decodeIfPresent(Bool.self, forKey: .onboardingCompleted) ?? d.onboardingCompleted
+        showLyrics = try c.decodeIfPresent(Bool.self, forKey: .showLyrics) ?? d.showLyrics
         moduleOverrides = try c.decodeIfPresent([String: Bool].self, forKey: .moduleOverrides) ?? d.moduleOverrides
     }
 }

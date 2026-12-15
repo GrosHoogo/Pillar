@@ -86,7 +86,7 @@ struct ExpandedIslandView: View {
     private var content: some View {
         switch viewModel.tab {
         case .home: HomeTab(viewModel: viewModel)
-        case .music: MusicTab(store: viewModel.nowPlaying)
+        case .music: MusicTab(viewModel: viewModel)
         case .activity: ActivityTab(viewModel: viewModel)
         case .clipboard: ClipboardTab(viewModel: viewModel)
         }
@@ -118,14 +118,68 @@ struct HomeTab: View {
 }
 
 struct MusicTab: View {
-    let store: NowPlayingStore
+    let viewModel: IslandViewModel
 
     var body: some View {
+        let store = viewModel.nowPlaying
         if let track = store.track {
-            Card(title: "Now Playing", systemImage: "music.note") { NowPlayingCard(store: store, track: track) }
+            HStack(spacing: 10) {
+                Card(title: "Now Playing", systemImage: "music.note") { NowPlayingCard(store: store, track: track, compact: true) }
+                    .frame(width: 300)
+                LyricsPanel(viewModel: viewModel, track: track)
+            }
         } else {
             Card(title: "Music", systemImage: "music.note") {
                 Text("Nothing is playing in Apple Music or Spotify.").font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
+            }
+        }
+    }
+}
+
+/// Synced lyrics (opt-in; fetched from lrclib.net).
+struct LyricsPanel: View {
+    let viewModel: IslandViewModel
+    let track: NowPlayingTrack
+
+    var body: some View {
+        Card(title: "Lyrics", systemImage: "quote.bubble") {
+            if !viewModel.settingsStore.settings.showLyrics {
+                Text("Show synced lyrics for the current track. This sends the artist, title, album and duration to lrclib.net.")
+                    .font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
+                Button("Show lyrics") { viewModel.settingsStore.update { $0.showLyrics = true } }
+                    .buttonStyle(.plain).font(.system(size: 12, weight: .semibold))
+                    .padding(.horizontal, 12).padding(.vertical, 6).glassCapsule()
+            } else {
+                switch viewModel.nowPlaying.lyrics.phase {
+                case .off, .loading:
+                    ProgressView().controlSize(.small)
+                case .notFound:
+                    Text("No synced lyrics found for this track.").font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
+                case .loaded(let lines):
+                    lyricsList(lines)
+                }
+            }
+        }
+    }
+
+    private func lyricsList(_ lines: [LyricLine]) -> some View {
+        TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
+            let position = track.currentPosition(at: ctx.date)
+            let current = position.flatMap { LRCParser.currentIndex(in: lines, at: $0) }
+            let center = current ?? 0
+            let lower = max(center - 2, 0), upper = min(center + 4, lines.count - 1)
+            VStack(alignment: .leading, spacing: 9) {
+                ForEach(lower...upper, id: \.self) { i in
+                    let isCurrent = i == current
+                    Text(lines[i].text.isEmpty ? "♪" : lines[i].text)
+                        .font(.system(size: isCurrent ? 18 : 15, weight: .bold))
+                        .foregroundStyle(isCurrent ? Color.white : Color.white.opacity(0.35))
+                        .lineLimit(1)
+                        .animation(Motion.content, value: current)
+                }
+                if position == nil {
+                    Text("Allow controls to sync lyrics with playback.").font(.system(size: 10)).foregroundStyle(.white.opacity(0.45))
+                }
             }
         }
     }

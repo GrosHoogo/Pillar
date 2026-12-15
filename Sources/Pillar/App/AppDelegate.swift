@@ -36,7 +36,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             presentNotice: { [weak self] notice in
                 // Level HUDs (volume, battery) float as glass; other notices use the island banner.
                 if notice.level != nil { self?.hud.show(notice) } else { self?.viewModel.presentNotice(notice) }
-            }))
+            },
+            presentMedia: { [weak self] in self?.viewModel.presentMediaBanner() }))
         registerModules()
         registry.apply(overrides: settings.settings.moduleOverrides)
         settings.onChange = { [weak self] new in

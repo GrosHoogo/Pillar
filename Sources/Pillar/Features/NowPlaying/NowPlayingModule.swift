@@ -45,7 +45,10 @@ final class NowPlayingModule: NSObject, PillarModule {
             }
             return
         }
+        let previousKey = store.track.map { $0.trackID ?? $0.title }
+        let changed = previousKey != (track.trackID ?? track.title)
         store.update(track: track)
+        if track.isPlaying && changed { context.presentMedia() }
         context.activities.upsert(Activity(
             id: Self.activityID, title: track.title, subtitle: track.artist.isEmpty ? nil : track.artist,
             iconSystemName: track.isPlaying ? "music.note" : "pause.fill",
