@@ -29,6 +29,9 @@ final class NowPlayingStore {
         self.track = track
         if wasAvailable != (track != nil) { onAvailabilityChanged(track != nil) }
         guard let track else { artwork = nil; artworkKey = nil; return }
+        // Learn the saved Automation permission silently, so the "Enable controls" hint is not shown
+        // again after every launch once the user has allowed it.
+        if automation != .granted { applyProbe(for: track.source) }
         let key = track.trackID ?? track.title
         if key != previousID || artworkKey != key { loadArtwork(for: track, key: key); refreshLyricsSetting() }
         if automation == .granted, track.position == nil { refreshPosition() }
@@ -86,6 +89,15 @@ final class NowPlayingStore {
             refreshPosition()
             loadArtwork(for: t, key: t.trackID ?? t.title)
         }
+    }
+
+    /// Reads the current Automation permission for the player without ever showing a prompt.
+    private func applyProbe(for source: NowPlayingSource) {
+        let probed = AutomationProbe.status(bundleID: source.bundleIdentifier)
+        Self.log.info("automation probe for \(source.appName, privacy: .public): \(String(describing: probed), privacy: .public)")
+        guard probed != .unknown, probed != automation else { return }
+        automation = probed
+        if probed == .granted { controlsBlocked = false }
     }
 
     private func apply(_ status: AppleScriptRunner.Status) {
@@ -191,6 +203,22 @@ final class LyricsStore {
 
 /// Thin wrapper over `NSAppleScript` that classifies the common failure modes.
 @MainActor
+/// Silent check of the macOS Automation (Apple Events) permission for a running app.
+enum AutomationProbe {
+    static func status(bundleID: String) -> AutomationStatus {
+        guard !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty else { return .unknown }
+        let target = NSAppleEventDescriptor(bundleIdentifier: bundleID)
+        guard let desc = target.aeDesc else { return .unknown }
+        // askUserIfNeeded: false → never prompts; only reports what the user already decided.
+        let result = AEDeterminePermissionToAutomateTarget(desc, typeWildCard, typeWildCard, false)
+        switch result {
+        case noErr: return .granted
+        case OSStatus(errAEEventNotPermitted): return .denied
+        default: return .unknown   // not decided yet (-1744) or app not reachable
+        }
+    }
+}
+
 enum AppleScriptRunner {
     enum Status { case ok, notAuthorized, failed }
 
