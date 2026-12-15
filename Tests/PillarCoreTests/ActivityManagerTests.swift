@@ -63,4 +63,15 @@ final class ActivityManagerTests: XCTestCase {
         let data = try JSONEncoder().encode(a)
         XCTAssertEqual(try JSONDecoder().decode(Activity.self, from: data), a)
     }
+
+    func testActionRouting() {
+        let m = ActivityManager()
+        var got: [String] = []
+        m.registerActionHandler(prefix: "timer.") { a, act in got.append("\(a):\(act)") }
+        m.upsert(Activity(id: "timer.1", title: "T", actions: [ActivityAction(id: "pause", title: "Pause")]))
+        XCTAssertTrue(m.perform(actionID: "pause", on: "timer.1"))
+        XCTAssertFalse(m.perform(actionID: "nope", on: "timer.1"))
+        XCTAssertFalse(m.perform(actionID: "pause", on: "other"))
+        XCTAssertEqual(got, ["timer.1:pause"])
+    }
 }

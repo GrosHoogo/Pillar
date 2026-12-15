@@ -12,6 +12,9 @@ public final class ActivityManager {
     /// Called after every mutation (used by the island to re-evaluate its state).
     @ObservationIgnored public var onChange: (() -> Void)?
 
+    /// Routes user-triggered actions to the module that owns an activity (matched by id prefix).
+    @ObservationIgnored private var actionHandlers: [(prefix: String, handler: (_ activityID: String, _ actionID: String) -> Void)] = []
+
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private var expiryTask: Task<Void, Never>?
 
@@ -20,6 +23,24 @@ public final class ActivityManager {
     }
 
     deinit { expiryTask?.cancel() }
+
+    public func registerActionHandler(prefix: String, _ handler: @escaping (_ activityID: String, _ actionID: String) -> Void) {
+        actionHandlers.removeAll { $0.prefix == prefix }
+        actionHandlers.append((prefix, handler))
+    }
+
+    public func removeActionHandler(prefix: String) {
+        actionHandlers.removeAll { $0.prefix == prefix }
+    }
+
+    /// Dispatches an action tapped by the user. Returns `false` if nobody handles it.
+    @discardableResult
+    public func perform(actionID: String, on activityID: String) -> Bool {
+        guard activity(id: activityID)?.actions.contains(where: { $0.id == actionID }) == true,
+              let entry = actionHandlers.first(where: { activityID.hasPrefix($0.prefix) }) else { return false }
+        entry.handler(activityID, actionID)
+        return true
+    }
 
     public var count: Int { activities.count }
     public var topActivity: Activity? { activities.first }
