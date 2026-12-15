@@ -86,7 +86,7 @@ struct ArtworkThumb: View {
     }
 }
 
-/// Banner shown briefly when the track changes: artwork, title, artist, progress and controls.
+/// Small media card: shown briefly when the track changes and while hovering the island during playback.
 struct MediaBannerView: View {
     let store: NowPlayingStore
     let notch: CGSize?
@@ -95,37 +95,56 @@ struct MediaBannerView: View {
         VStack(spacing: 0) {
             Spacer().frame(height: notch?.height ?? 32)
             if let track = store.track {
-                VStack(spacing: 8) {
+                VStack(spacing: 10) {
                     HStack(spacing: 12) {
-                        ArtworkThumb(store: store, size: 52)
+                        ArtworkThumb(store: store, size: 54)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(track.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                            Text(track.artist).font(.system(size: 11)).foregroundStyle(.white.opacity(0.65)).lineLimit(1)
+                            Text(track.artist).font(.system(size: 12)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
                         }
                         Spacer(minLength: 0)
-                        HStack(spacing: 14) {
-                            control("backward.fill", .previous, size: 13)
-                            control(track.isPlaying ? "pause.fill" : "play.fill", .playPause, size: 17)
-                            control("forward.fill", .next, size: 13)
-                        }
+                        Image(systemName: "waveform")
+                            .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
+                            .symbolEffect(.variableColor.iterative, isActive: track.isPlaying)
                     }
-                    TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                        if let p = track.progress(at: ctx.date) { GaugeBar(level: p) }
-                        else { Color.clear.frame(height: 10) }
+                    progress(track)
+                    HStack(spacing: 34) {
+                        control("backward.fill", .previous, size: 17)
+                        control(track.isPlaying ? "pause.fill" : "play.fill", .playPause, size: 24)
+                        control("forward.fill", .next, size: 17)
                     }
                 }
                 .foregroundStyle(.white)
-                .padding(.horizontal, 18)
-                .padding(.bottom, 12)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 14)
             }
         }
     }
+
+    @ViewBuilder
+    private func progress(_ track: NowPlayingTrack) -> some View {
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            if let p = track.progress(at: ctx.date), let d = track.duration {
+                let elapsed = d * p
+                HStack(spacing: 8) {
+                    Text(format(elapsed)).font(.system(size: 10).monospacedDigit())
+                    GaugeBar(level: p)
+                    Text("-" + format(d - elapsed)).font(.system(size: 10).monospacedDigit())
+                }
+                .foregroundStyle(.white.opacity(0.6))
+            } else {
+                Color.clear.frame(height: 10)
+            }
+        }
+    }
+
+    private func format(_ t: TimeInterval) -> String { String(format: "%d:%02d", Int(t) / 60, Int(t) % 60) }
 
     private func control(_ symbol: String, _ command: PlayerCommand, size: CGFloat) -> some View {
         Button {
             if store.automation != .granted { store.requestControlPermission() }
             if store.automation == .granted { store.send(command) }
-        } label: { Image(systemName: symbol).font(.system(size: size)) }
+        } label: { Image(systemName: symbol).font(.system(size: size)).frame(width: 36, height: 30) }
         .buttonStyle(.plain)
     }
 }

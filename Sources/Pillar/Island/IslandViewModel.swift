@@ -53,6 +53,7 @@ final class IslandViewModel {
         let size = IslandGeometry.size(for: .idle, notch: nil, scale: settingsStore.settings.sizeScale)
         contentSize = size
         windowSize = size
+        nowPlaying.onAvailabilityChanged = { [weak self] in self?.send(.mediaAvailabilityChanged($0)) }
         nowPlaying.lyricsEnabled = { [weak settingsStore] in settingsStore?.settings.showLyrics == true }
         activities.onChange = { [weak self] in
             guard let self else { return }

@@ -86,4 +86,21 @@ final class IslandStateMachineTests: XCTestCase {
         m.send(.mediaDismissed); settle(&m)
         XCTAssertEqual(m.state, .settled(.compact))
     }
+
+    func testHoverShowsMediaCardOnlyWhenTrackLoaded() {
+        var m = IslandStateMachine(hoverExpands: false)
+        m.send(.hoverChanged(true))
+        XCTAssertEqual(m.state.destination, .idle)
+        m.send(.hoverChanged(false))
+        m.send(.activityCountChanged(1)); m.send(.mediaAvailabilityChanged(true)); settle(&m)
+        XCTAssertEqual(m.state, .settled(.compact))
+        m.send(.hoverChanged(true)); settle(&m)
+        XCTAssertEqual(m.state, .settled(.media))
+        m.send(.toggleExpanded); settle(&m)
+        XCTAssertEqual(m.state, .settled(.expanded))
+        m.send(.collapse); settle(&m)
+        XCTAssertEqual(m.state, .settled(.compact)) // hover suppressed until the pointer leaves
+        m.send(.hoverChanged(false)); m.send(.hoverChanged(true)); settle(&m)
+        XCTAssertEqual(m.state, .settled(.media))
+    }
 }

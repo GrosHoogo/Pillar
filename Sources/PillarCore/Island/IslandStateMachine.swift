@@ -2,7 +2,7 @@ import Foundation
 
 /// Pure state machine deciding which mode the island should present.
 ///
-/// Precedence: expanded > notification > media banner > (multiActivity | compact | idle).
+/// Precedence: expanded > notification > media (banner, or hover while a track is loaded) > (multiActivity | compact | idle).
 public struct IslandStateMachine: Equatable, Sendable {
     public enum Event: Equatable, Sendable {
         case activityCountChanged(Int)
@@ -13,6 +13,8 @@ public struct IslandStateMachine: Equatable, Sendable {
         case notificationPosted
         case notificationDismissed
         case mediaPosted
+        /// A track is loaded in a supported player: hovering then shows the small media card.
+        case mediaAvailabilityChanged(Bool)
         case mediaDismissed
         case transitionFinished
     }
@@ -23,6 +25,7 @@ public struct IslandStateMachine: Equatable, Sendable {
     public private(set) var isPinnedExpanded = false
     public private(set) var hasNotification = false
     public private(set) var hasMediaBanner = false
+    public private(set) var isMediaAvailable = false
     private var hoverSuppressed = false
 
     public var hoverExpands: Bool {
@@ -37,7 +40,7 @@ public struct IslandStateMachine: Equatable, Sendable {
     public var targetMode: IslandMode {
         if isPinnedExpanded || (hoverExpands && isHovering && !hoverSuppressed) { return .expanded }
         if hasNotification { return .notification }
-        if hasMediaBanner { return .media }
+        if hasMediaBanner || (isMediaAvailable && isHovering && !hoverSuppressed) { return .media }
         switch activityCount {
         case 0: return .idle
         case 1: return .compact
@@ -64,6 +67,8 @@ public struct IslandStateMachine: Equatable, Sendable {
             hasNotification = false
         case .mediaPosted:
             hasMediaBanner = true
+        case .mediaAvailabilityChanged(let available):
+            isMediaAvailable = available
         case .mediaDismissed:
             hasMediaBanner = false
         case .transitionFinished:

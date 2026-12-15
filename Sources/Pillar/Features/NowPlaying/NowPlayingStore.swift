@@ -14,6 +14,8 @@ final class NowPlayingStore {
 
     let lyrics = LyricsStore()
     /// Wired by the app: whether the user opted in to lyrics.
+    /// Called when a track becomes available/unavailable (drives the hover media card).
+    @ObservationIgnored var onAvailabilityChanged: (Bool) -> Void = { _ in }
     @ObservationIgnored var lyricsEnabled: () -> Bool = { false }
 
     @ObservationIgnored private var artworkTask: Task<Void, Never>?
@@ -21,7 +23,9 @@ final class NowPlayingStore {
 
     func update(track: NowPlayingTrack?) {
         let previousID = self.track?.trackID ?? self.track?.title
+        let wasAvailable = self.track != nil
         self.track = track
+        if wasAvailable != (track != nil) { onAvailabilityChanged(track != nil) }
         guard let track else { artwork = nil; artworkKey = nil; return }
         let key = track.trackID ?? track.title
         if key != previousID || artworkKey != key { loadArtwork(for: track, key: key); refreshLyricsSetting() }
