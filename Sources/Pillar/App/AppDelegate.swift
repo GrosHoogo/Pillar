@@ -46,8 +46,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.viewModel.settingsChanged()
             self.windowController?.screenParametersChanged()
             self.registry.apply(overrides: new.moduleOverrides)
+            self.viewModel.modulesChanged()
         }
         setUpPalette()
+        viewModel.modulesChanged()
         menuBar = MenuBarController(delegate: self)
         log.info("Pillar launched")
         #if DEBUG
@@ -198,6 +200,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let c = args.firstIndex(of: "--snapshot-clipboard"), args.indices.contains(c + 1) {
             // Layout check with clearly fake clipboard entries (debug aid only).
             viewModel.clipboardEnabled = { true }
+            viewModel.modulesChanged()
             viewModel.tab = .clipboard
             let img = NSImage(size: NSSize(width: 120, height: 120), flipped: false) { r in
                 NSGradient(colors: [.systemBlue, .black])?.draw(in: r, angle: 45); return true

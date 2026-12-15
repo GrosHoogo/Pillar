@@ -33,6 +33,8 @@ final class IslandViewModel {
     var setKeyboardInput: (Bool) -> Void = { _ in }
     var clipboardShortcuts: (Bool) -> Void = { _ in }
     var clipboardQuery = ""
+    /// Observable mirror of whether the clipboard module is running (the closure above is not observable).
+    private(set) var clipboardOn = false
     private(set) var lastCopiedID: UUID?
     @ObservationIgnored private var copiedTask: Task<Void, Never>?
     var copyClipboardItem: (ClipboardItem) -> Void = { _ in }
@@ -124,7 +126,13 @@ final class IslandViewModel {
     }
 
     func shortcutsChanged() {
-        clipboardShortcuts(mode == .expanded && tab == .clipboard && clipboardEnabled())
+        clipboardShortcuts(mode == .expanded && tab == .clipboard && clipboardOn)
+    }
+
+    /// Call after modules were started or stopped.
+    func modulesChanged() {
+        clipboardOn = clipboardEnabled()
+        shortcutsChanged()
     }
 
     func refreshQuickToggles() {

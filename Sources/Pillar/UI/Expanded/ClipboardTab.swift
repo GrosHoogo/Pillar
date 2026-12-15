@@ -9,7 +9,7 @@ struct ClipboardTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !viewModel.clipboardEnabled() {
+            if !viewModel.clipboardOn {
                 disabledState
             } else {
                 header
