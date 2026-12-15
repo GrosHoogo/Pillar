@@ -58,7 +58,7 @@ struct IslandView: View {
         case .notification:
             if let notice = viewModel.notice { NoticeView(notice: notice, notch: viewModel.notch) }
         case .expanded:
-            ExpandedView(activities: viewModel.activities.activities, topInset: viewModel.notch?.height ?? 0)
+            ExpandedView(activities: viewModel.activities.activities, nowPlaying: viewModel.nowPlaying, topInset: viewModel.notch?.height ?? 0)
         }
     }
 }

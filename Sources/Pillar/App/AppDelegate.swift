@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     let settings = SettingsStore()
     let activities = ActivityManager()
+    let nowPlaying = NowPlayingStore()
     private(set) var viewModel: IslandViewModel!
     private var windowController: IslandWindowController?
     private var menuBar: MenuBarController?
@@ -20,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        viewModel = IslandViewModel(activities: activities, settingsStore: settings)
+        viewModel = IslandViewModel(activities: activities, settingsStore: settings, nowPlaying: nowPlaying)
         windowController = IslandWindowController(viewModel: viewModel)
         registry = ModuleRegistry(context: ModuleContext(
             activities: activities,
@@ -46,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func registerModules() {
         registry.register(BatteryModule())
         registry.register(VolumeModule())
+        registry.register(NowPlayingModule(store: nowPlaying))
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

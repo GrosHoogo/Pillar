@@ -108,12 +108,18 @@ struct GaugeBar: View {
 
 struct ExpandedView: View {
     let activities: [Activity]
+    let nowPlaying: NowPlayingStore
     let topInset: CGFloat
 
     var body: some View {
+        let others = activities.filter { $0.id != NowPlayingModule.activityID }
         VStack(alignment: .leading, spacing: 10) {
             Spacer().frame(height: max(topInset, 28) - 8)
-            if activities.isEmpty {
+            if let track = nowPlaying.track {
+                NowPlayingCard(store: nowPlaying, track: track)
+                ForEach(others.prefix(2)) { ActivityRow(activity: $0) }
+                Spacer(minLength: 0)
+            } else if others.isEmpty {
                 VStack(spacing: 6) {
                     Image(systemName: "sparkles").font(.title2).foregroundStyle(.white.opacity(0.5))
                     Text("Nothing happening right now")
@@ -121,7 +127,7 @@ struct ExpandedView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ForEach(activities.prefix(4)) { ActivityRow(activity: $0) }
+                ForEach(others.prefix(4)) { ActivityRow(activity: $0) }
                 Spacer(minLength: 0)
             }
         }

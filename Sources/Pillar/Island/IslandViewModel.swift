@@ -9,6 +9,7 @@ import SwiftUI
 final class IslandViewModel {
     let activities: ActivityManager
     let settingsStore: SettingsStore
+    let nowPlaying: NowPlayingStore
 
     private(set) var machine: IslandStateMachine
     private(set) var notch: CGSize?
@@ -27,7 +28,8 @@ final class IslandViewModel {
 
     static let transitionDuration: Duration = .milliseconds(450)
 
-    init(activities: ActivityManager, settingsStore: SettingsStore) {
+    init(activities: ActivityManager, settingsStore: SettingsStore, nowPlaying: NowPlayingStore) {
+        self.nowPlaying = nowPlaying
         self.activities = activities
         self.settingsStore = settingsStore
         machine = IslandStateMachine(hoverExpands: settingsStore.settings.hoverToExpand)
