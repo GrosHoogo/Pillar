@@ -75,24 +75,6 @@ def fit(img, width):
     return img.resize((width, int(img.height * width / img.width)), Image.LANCZOS)
 
 
-# ---------------------------------------------------------------- hero (island on a desktop)
-def make_hero():
-    w, h = 2800, 1500
-    canvas = wallpaper(w, h)
-    bar = Image.new("RGBA", (w, 56), (0, 0, 0, 255))
-    canvas.alpha_composite(bar, (0, 0))
-    d = ImageDraw.Draw(canvas)
-    for i, x in enumerate(range(w - 520, w - 60, 78)):          # stand-in menu bar glyphs
-        d.rounded_rectangle([x, 18, x + 36, 38], 6, fill=(255, 255, 255, 46 - i * 4))
-    d.rounded_rectangle([60, 18, 100, 38], 6, fill=(255, 255, 255, 60))
-    for i in range(4):
-        d.rounded_rectangle([130 + i * 120, 20, 130 + i * 120 + 84, 36], 6, fill=(255, 255, 255, 34))
-    island = fit(scene("home"), 2000)
-    paste_with_shadow(canvas, island, ((w - island.width) // 2, 56 - 0), blur=60, offset=36, opacity=0.6)
-    canvas = rounded(canvas, 36)
-    canvas.save(os.path.join(OUT, "hero.png"), optimize=True)
-
-
 # ---------------------------------------------------------------- banner (logo + slogan + island)
 def make_banner():
     w, h = 2400, 820
@@ -175,7 +157,6 @@ def make_gif():
     print("gif frames:", len(frames))
 
 
-make_hero()
 make_banner()
 make_stills()
 make_gif()
