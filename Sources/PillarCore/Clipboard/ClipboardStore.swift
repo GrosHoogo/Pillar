@@ -16,9 +16,13 @@ public struct ClipboardItem: Identifiable, Equatable, Codable, Sendable {
     public var copiedAt: Date
     public var isPinned: Bool
     public var isFavorite: Bool
+    /// Text found in an image by on-device OCR (searchable); `nil` when none was found.
+    public var recognizedText: String?
 
     public init(id: UUID = UUID(), kind: ClipboardKind, text: String, imageData: Data? = nil,
-                sourceApp: String? = nil, copiedAt: Date = Date(), isPinned: Bool = false, isFavorite: Bool = false) {
+                sourceApp: String? = nil, copiedAt: Date = Date(), isPinned: Bool = false, isFavorite: Bool = false,
+                recognizedText: String? = nil) {
+        self.recognizedText = recognizedText
         self.id = id; self.kind = kind; self.text = text; self.imageData = imageData
         self.sourceApp = sourceApp; self.copiedAt = copiedAt; self.isPinned = isPinned; self.isFavorite = isFavorite
     }
@@ -71,6 +75,7 @@ public final class ClipboardStore {
         changed()
     }
 
+    public func setRecognizedText(id: UUID, _ text: String?) { mutate(id) { $0.recognizedText = text } }
     public func togglePinned(id: UUID) { mutate(id) { $0.isPinned.toggle() } }
     public func toggleFavorite(id: UUID) { mutate(id) { $0.isFavorite.toggle() } }
 
@@ -85,7 +90,8 @@ public final class ClipboardStore {
         let q = query.trimmingCharacters(in: .whitespaces)
         let filtered = items.filter { item in
             (kind == nil || item.kind == kind) && (!favoritesOnly || item.isFavorite)
-                && (q.isEmpty || item.text.localizedCaseInsensitiveContains(q) || (item.sourceApp?.localizedCaseInsensitiveContains(q) ?? false))
+                && (q.isEmpty || item.text.localizedCaseInsensitiveContains(q) || (item.sourceApp?.localizedCaseInsensitiveContains(q) ?? false)
+                        || (item.recognizedText?.localizedCaseInsensitiveContains(q) ?? false))
         }
         return filtered.sorted { a, b in
             if a.isPinned != b.isPinned { return a.isPinned }

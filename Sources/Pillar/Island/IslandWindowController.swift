@@ -30,6 +30,11 @@ final class IslandWindowController {
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak viewModel] _ in
             Task { @MainActor in viewModel?.collapse() }
         }
+        viewModel.setKeyboardInput = { [weak panel] on in
+            guard let panel else { return }
+            panel.allowsKeyboardInput = on
+            if on { panel.makeKey() } else if panel.isKeyWindow { panel.resignKey() }
+        }
         screenParametersChanged()
         panel.orderFrontRegardless()
     }

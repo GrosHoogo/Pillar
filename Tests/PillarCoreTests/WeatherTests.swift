@@ -65,3 +65,15 @@ final class UsageBlockTests: XCTestCase {
         XCTAssertNil(UsageAggregator.currentBlock(records, now: now))
     }
 }
+
+@MainActor
+final class ClipboardOCRSearchTests: XCTestCase {
+    func testSearchMatchesRecognizedImageText() {
+        let store = ClipboardStore()
+        let img = store.add(ClipboardItem(kind: .image, text: "Image 10×10", imageData: Data([1])))
+        store.add(ClipboardItem(kind: .text, text: "unrelated"))
+        XCTAssertTrue(store.results(matching: "invoice").isEmpty)
+        store.setRecognizedText(id: img.id, "Invoice #42 total due")
+        XCTAssertEqual(store.results(matching: "invoice").map(\.id), [img.id])
+    }
+}

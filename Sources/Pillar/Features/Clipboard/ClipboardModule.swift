@@ -1,5 +1,6 @@
 import AppKit
 import PillarCore
+import Vision
 
 /// Opt-in clipboard history. Polls `NSPasteboard.changeCount` (the only public change signal) every 0.5 s
 /// while enabled; nothing is read or stored while the module is off.
@@ -63,8 +64,23 @@ final class ClipboardModule: NSObject, PillarModule, MenuContributing {
             store.add(ClipboardItem(kind: ClipboardClassifier.kind(forText: text), text: text, sourceApp: source))
         } else if let image = NSImage(pasteboard: pb), let png = Self.pngData(image, maxDimension: 1024) {
             let size = image.size
-            store.add(ClipboardItem(kind: .image, text: "Image \(Int(size.width))×\(Int(size.height))",
-                                    imageData: png, sourceApp: source))
+            let added = store.add(ClipboardItem(kind: .image, text: "Image \(Int(size.width))×\(Int(size.height))",
+                                                imageData: png, sourceApp: source))
+            recognizeText(in: png, for: added.id)
+        }
+    }
+
+    /// On-device OCR (Apple Vision) so screenshots can be found by the text they contain.
+    private func recognizeText(in png: Data, for id: UUID) {
+        Task.detached(priority: .utility) { [weak self] in
+            let request = VNRecognizeTextRequest()
+            request.recognitionLevel = .accurate
+            request.usesLanguageCorrection = true
+            try? VNImageRequestHandler(data: png).perform([request])
+            let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+            let text = lines.joined(separator: "\n")
+            guard !text.isEmpty else { return }
+            await MainActor.run { self?.store.setRecognizedText(id: id, text) }
         }
     }
 

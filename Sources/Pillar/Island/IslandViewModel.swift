@@ -14,7 +14,7 @@ final class IslandViewModel {
     private(set) var machine: IslandStateMachine
     private(set) var notch: CGSize?
     private(set) var notice: IslandNotice?
-    var tab: IslandTab = .home
+    var tab: IslandTab = .home { didSet { if tab != oldValue { shortcutsChanged() } } }
 
     // Services used by the expanded dashboard; wired by the app delegate.
     let timers: TimerEngine
@@ -29,6 +29,12 @@ final class IslandViewModel {
     private(set) var outputMuted = false
     let clipboard: ClipboardStore
     var clipboardEnabled: () -> Bool = { false }
+    var enableClipboard: () -> Void = {}
+    var setKeyboardInput: (Bool) -> Void = { _ in }
+    var clipboardShortcuts: (Bool) -> Void = { _ in }
+    var clipboardQuery = ""
+    private(set) var lastCopiedID: UUID?
+    @ObservationIgnored private var copiedTask: Task<Void, Never>?
     var copyClipboardItem: (ClipboardItem) -> Void = { _ in }
     var startTimer: (Int) -> Void = { _ in }
     var startFocus: () -> Void = {}
@@ -99,6 +105,28 @@ final class IslandViewModel {
         }
     }
 
+    /// Copies a clipboard item and flags it briefly so its row can confirm.
+    func copy(_ item: ClipboardItem) {
+        copyClipboardItem(item)
+        lastCopiedID = item.id
+        copiedTask?.cancel()
+        copiedTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1.2))
+            guard !Task.isCancelled else { return }
+            self?.lastCopiedID = nil
+        }
+    }
+
+    /// Copies the n-th visible clipboard row (0-based), as shown by the number badges.
+    func copyClipboardRow(_ index: Int) {
+        let rows = clipboard.results(matching: clipboardQuery)
+        if rows.indices.contains(index) { copy(rows[index]) }
+    }
+
+    func shortcutsChanged() {
+        clipboardShortcuts(mode == .expanded && tab == .clipboard && clipboardEnabled())
+    }
+
     func refreshQuickToggles() {
         micMuted = MicrophoneControl.isMuted()
         outputMuted = OutputVolume.read()?.muted ?? false
@@ -165,6 +193,8 @@ final class IslandViewModel {
     }
 
     private func syncState() {
+        shortcutsChanged()
+        if mode != .expanded { setKeyboardInput(false); clipboardQuery = "" }
         if mode == .expanded {
             system.start(); calendar.reload(); weather.refreshIfNeeded(); claudeUsage.reloadIfStale()
             refreshQuickToggles()

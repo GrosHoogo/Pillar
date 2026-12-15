@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import PillarCore
 import SwiftUI
 import os
@@ -137,6 +138,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             PaletteCommand(id: "pillar.quit", title: "Quit Pillar", systemImage: "power", keywords: ["exit"]) { NSApp.terminate(nil) },
         ]
         viewModel.clipboardEnabled = { [weak self] in self?.registry.running.contains("clipboard") == true }
+        viewModel.enableClipboard = { [weak self] in self?.settings.update { $0.moduleOverrides["clipboard"] = true } }
+        viewModel.clipboardShortcuts = { [weak self] on in self?.setClipboardShortcuts(on) }
         viewModel.copyClipboardItem = { [weak self] in self?.clipboard.copyAgain($0) }
         viewModel.startTimer = { [weak self] in self?.startTimer(minutes: $0) }
         viewModel.startFocus = { [weak self] in self?.startFocus() }
@@ -148,6 +151,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func toggleIsland() { viewModel.toggleExpanded() }
+
+    /// ⌘1–⌘9 copy the numbered clipboard rows, registered only while the Clipboard tab is open.
+    private var clipboardHotKeys: [HotKey] = []
+
+    private func setClipboardShortcuts(_ on: Bool) {
+        clipboardHotKeys.forEach { $0.unregister() }
+        clipboardHotKeys = []
+        guard on else { return }
+        let codes = [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5, kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8, kVK_ANSI_9]
+        for (i, code) in codes.enumerated() {
+            if let key = HotKey(keyCode: code, modifiers: cmdKey, id: UInt32(100 + i), action: { [weak self] in
+                self?.viewModel.copyClipboardRow(i)
+            }) { clipboardHotKeys.append(key) }
+        }
+    }
 
     #if DEBUG
     /// `Pillar --snapshot <dir>` renders the settings window and the expanded island to PNGs and exits.
@@ -172,6 +190,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 renderer.scale = 2
                 if let img = renderer.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {
                     try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: args[h + 1]))
+                }
+                NSApp.terminate(nil)
+            }
+            return
+        }
+        if let c = args.firstIndex(of: "--snapshot-clipboard"), args.indices.contains(c + 1) {
+            // Layout check with clearly fake clipboard entries (debug aid only).
+            viewModel.clipboardEnabled = { true }
+            viewModel.tab = .clipboard
+            let img = NSImage(size: NSSize(width: 120, height: 120), flipped: false) { r in
+                NSGradient(colors: [.systemBlue, .black])?.draw(in: r, angle: 45); return true
+            }
+            let png = NSBitmapImageRep(data: img.tiffRepresentation!)!.representation(using: .png, properties: [:])
+            let store = viewModel.clipboard
+            store.add(ClipboardItem(kind: .color, text: "#5E5CE6"))
+            store.add(ClipboardItem(kind: .url, text: "https://example.com/plan", isPinned: true))
+            let i = store.add(ClipboardItem(kind: .image, text: "Image 1280×720", imageData: png, sourceApp: "Preview"))
+            store.setRecognizedText(id: i.id, "sample")
+            store.add(ClipboardItem(kind: .text, text: "Design review notes — move the launch checklist to Thursday"))
+            Task { @MainActor in
+                let size = IslandGeometry.size(for: .expanded, notch: CGSize(width: 179, height: 32))
+                // ImageRenderer cannot draw ScrollView/TextField, so the rows are laid out in a plain stack here.
+                let rows = viewModel.clipboard.results()
+                let view = VStack(alignment: .leading, spacing: 2) {
+                    ForEach(Array(rows.enumerated()), id: \.element.id) { i, item in
+                        ClipboardRow(item: item, number: i + 1, copied: false) {}
+                    }
+                }
+                .padding(20)
+                .frame(width: size.width, height: size.height, alignment: .top)
+                .background(Color.black)
+                .environment(\.colorScheme, .dark)
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 2
+                if let img = renderer.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {
+                    try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: args[c + 1]))
                 }
                 NSApp.terminate(nil)
             }

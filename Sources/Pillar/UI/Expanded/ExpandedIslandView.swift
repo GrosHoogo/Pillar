@@ -53,7 +53,7 @@ struct ExpandedIslandView: View {
                     Button { withAnimation(Motion.content) { viewModel.tab = tab } } label: {
                         HStack(spacing: 6) {
                             Image(systemName: tab.symbol).font(.system(size: 13, weight: .semibold))
-                            if selected { Text(tab.title).font(.system(size: 13, weight: .semibold)) }
+                            if selected { Text(tab.title).font(.system(size: 13, weight: .semibold)).lineLimit(1).fixedSize() }
                         }
                         .padding(.horizontal, selected ? 14 : 11).frame(height: 30)
                         .modifier(TabBackground(selected: selected))
@@ -220,35 +220,6 @@ struct ActivityTab: View {
             } else {
                 ForEach(items.prefix(4)) { a in
                     ActivityRow(activity: a) { viewModel.activities.perform(actionID: $0.id, on: a.id) }
-                }
-            }
-        }
-    }
-}
-
-struct ClipboardTab: View {
-    let viewModel: IslandViewModel
-
-    var body: some View {
-        Card(title: "Clipboard", systemImage: "doc.on.clipboard") {
-            if !viewModel.clipboardEnabled() {
-                Text("Clipboard history is off. Turn it on in Settings › Modules; Pillar then remembers what you copy (password managers are skipped).")
-                    .font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
-            } else {
-                let items = viewModel.clipboard.results().prefix(4)
-                if items.isEmpty {
-                    Text("Nothing copied yet.").font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
-                }
-                ForEach(Array(items)) { item in
-                    Button { viewModel.copyClipboardItem(item) } label: {
-                        HStack {
-                            Image(systemName: item.kind == .image ? "photo" : "text.alignleft").frame(width: 18)
-                            Text(item.kind == .image ? item.text : String(item.text.prefix(90)).replacingOccurrences(of: "\n", with: " ⏎ "))
-                                .lineLimit(1).font(.system(size: 12))
-                            Spacer(minLength: 0)
-                            Text("Copy").font(.system(size: 10)).foregroundStyle(.white.opacity(0.5))
-                        }
-                    }.buttonStyle(.plain)
                 }
             }
         }

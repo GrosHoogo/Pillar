@@ -22,7 +22,9 @@ final class IslandPanel: NSPanel {
         title = "Pillar Island"
     }
 
-    override var canBecomeKey: Bool { false }
+    /// Only true while the user is typing in a field inside the island (e.g. clipboard search).
+    var allowsKeyboardInput = false
+    override var canBecomeKey: Bool { allowsKeyboardInput }
     override var canBecomeMain: Bool { false }
 
     /// Allow the panel to sit over the menu bar / notch area.
