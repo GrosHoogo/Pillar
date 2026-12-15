@@ -1,3 +1,4 @@
+import AppKit
 import PillarCore
 import SwiftUI
 
@@ -5,7 +6,39 @@ import SwiftUI
 struct SettingsTab: View {
     let viewModel: IslandViewModel
 
+    @State private var resetArmed = false
+
     private var store: SettingsStore { viewModel.settingsStore }
+
+    private func confirmReset() {
+        if resetArmed {
+            store.reset()
+            resetArmed = false
+        } else {
+            resetArmed = true
+            Task { try? await Task.sleep(for: .seconds(3)); resetArmed = false }
+        }
+    }
+
+    /// Cycles Automatic → Main display → each connected display.
+    private var displayLabel: String {
+        switch store.settings.display {
+        case .automatic: "Automatic"
+        case .main: "Main display"
+        case .specific(let id): NSScreen.screens.first { Self.displayID($0) == id }?.localizedName ?? "Display"
+        }
+    }
+
+    private func cycleDisplay() {
+        var options: [DisplayPreference] = [.automatic, .main]
+        options += NSScreen.screens.compactMap { Self.displayID($0) }.map { .specific($0) }
+        let next = (options.firstIndex(of: store.settings.display).map { ($0 + 1) % options.count }) ?? 0
+        store.update { $0.display = options[next] }
+    }
+
+    private static func displayID(_ screen: NSScreen) -> UInt32? {
+        (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
+    }
 
     var body: some View {
         ScrollView {
@@ -48,6 +81,13 @@ struct SettingsTab: View {
                                 step: 10, range: -300...300, format: { "\(Int($0)) pt" })
                     }
                     Divider().padding(.leading, 52).opacity(0.4)
+                    row("display", .pink, "Display") {
+                        Button(action: cycleDisplay) {
+                            Text(displayLabel).font(.system(size: 13, weight: .medium)).padding(.horizontal, 12).frame(height: 26)
+                                .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        }.buttonStyle(.plain)
+                    }
+                    Divider().padding(.leading, 52).opacity(0.4)
                     row("timer", .green, "Collapse Delay") {
                         stepper(value: Binding(get: { store.settings.autoCollapseDelay },
                                                set: { v in store.update { $0.autoCollapseDelay = min(max(v, 0), 3) } }),
@@ -56,11 +96,12 @@ struct SettingsTab: View {
                 }
                 .glassCard(cornerRadius: 16)
 
-                Button { viewModel.openSettings() } label: {
+                Button { confirmReset() } label: {
                     HStack {
-                        Label("More Settings…", systemImage: "slider.horizontal.3").font(.system(size: 13, weight: .semibold))
+                        Label(resetArmed ? "Tap again to reset everything" : "Reset All Settings",
+                              systemImage: "arrow.counterclockwise").font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(resetArmed ? Color.red : .white.opacity(0.75))
                         Spacer()
-                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.4))
                     }
                     .padding(.horizontal, 14).frame(height: 44).contentShape(Rectangle())
                 }

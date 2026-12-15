@@ -165,6 +165,12 @@ final class IslandViewModel {
         }
     }
 
+    /// Opens the island on the Settings tab (used by the menu bar and the command palette).
+    func showSettings() {
+        tab = .settings
+        expandIfNeeded()
+    }
+
     func toggleExpanded() { send(.toggleExpanded) }
     func collapse() { if !keepOpen { send(.collapse) } }
     func forceCollapse() { keepOpen = false; send(.collapse) }

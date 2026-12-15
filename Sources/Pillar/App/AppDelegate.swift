@@ -20,8 +20,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let timers = TimerModule()
     private let clipboard = ClipboardModule()
     private let commands = CommandsProvider()
-    private let usageLoader = ClaudeUsageLoader()
-    private var settingsWindow: NSWindow?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -79,22 +77,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
-    func showSettings() {
-        if settingsWindow == nil {
-            let controller = NSHostingController(rootView: SettingsView(
-                store: settings, modules: registry.modules.map(\.descriptor), usage: usageLoader))
-            controller.sizingOptions = []
-            let window = NSWindow(contentViewController: controller)
-            window.styleMask = [.titled, .closable]
-            window.title = "Pillar Settings"
-            window.setContentSize(SettingsView.size)
-            window.isReleasedWhenClosed = false
-            window.center()
-            settingsWindow = window
-        }
-        NSApp.activate()
-        settingsWindow?.makeKeyAndOrderFront(nil)
-    }
+    /// Settings live inside the island: open it on the Settings tab.
+    func showSettings() { viewModel.showSettings() }
 
     /// Quick actions only act if the Timers module is enabled; otherwise they tell the user.
     private func startTimer(minutes: Int) {
@@ -149,7 +133,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         viewModel.weather.isEnabled = { [weak self] in self?.settings.settings.weatherEnabled == true }
         viewModel.weather.setEnabled = { [weak self] on in self?.settings.update { $0.weatherEnabled = on } }
         viewModel.openPalette = { [weak self] in self?.viewModel.collapse(); self?.palette.show() }
-        viewModel.openSettings = { [weak self] in self?.viewModel.collapse(); self?.showSettings() }
+        viewModel.openSettings = { [weak self] in self?.showSettings() }
         if !palette.isHotKeyRegistered { log.warning("Could not register ⌃⌥K (already in use?)") }
     }
 
@@ -256,11 +240,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let i = args.firstIndex(of: "--snapshot"), args.indices.contains(i + 1) else { return }
         let dir = URL(fileURLWithPath: args[i + 1], isDirectory: true)
         Task { @MainActor in
-            showSettings()
             viewModel.toggleExpanded()
             try? await Task.sleep(for: .seconds(1.5))
             let png = { (view: NSView?, name: String) in Self.writePNG(view, to: dir.appendingPathComponent(name)) }
-            png(settingsWindow?.contentView, "settings.png")
             png(windowController?.panelContentView, "island.png")
             NSApp.terminate(nil)
         }
