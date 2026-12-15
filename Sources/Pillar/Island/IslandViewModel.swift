@@ -3,13 +3,6 @@ import Observation
 import PillarCore
 import SwiftUI
 
-/// A transient banner shown in `.notification` mode.
-struct IslandNotice: Equatable {
-    let title: String
-    let subtitle: String?
-    let systemImage: String
-}
-
 /// Bridges the pure core (state machine, activities, settings) to the island UI and window.
 @MainActor
 @Observable
@@ -81,7 +74,7 @@ final class IslandViewModel {
     func collapse() { send(.collapse) }
 
     /// Presents a transient banner (used by feature modules such as notifications).
-    func presentNotice(_ notice: IslandNotice, duration: Duration = .seconds(4)) {
+    func presentNotice(_ notice: IslandNotice, duration: Duration = .seconds(2.5)) {
         self.notice = notice
         send(.notificationPosted)
         noticeTask?.cancel()

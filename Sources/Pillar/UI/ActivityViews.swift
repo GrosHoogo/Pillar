@@ -67,17 +67,42 @@ struct NoticeView: View {
             Spacer().frame(height: notch?.height ?? 32)
             HStack(spacing: 12) {
                 Image(systemName: notice.systemImage).font(.title3).foregroundStyle(.white)
-                VStack(alignment: .leading, spacing: 1) {
+                    .frame(width: 26)
+                VStack(alignment: .leading, spacing: 4) {
                     Text(notice.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
-                    if let s = notice.subtitle {
+                    if let level = notice.level {
+                        GaugeBar(level: level)
+                    } else if let s = notice.subtitle {
                         Text(s).font(.system(size: 11)).foregroundStyle(.white.opacity(0.65)).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 0)
+                if let level = notice.level {
+                    Text(level, format: .percent.precision(.fractionLength(0)))
+                        .font(.system(size: 12, weight: .medium).monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.8))
+                }
             }
             .padding(.horizontal, 18)
             .frame(maxHeight: .infinity)
         }
+    }
+}
+
+/// Horizontal gauge used by HUD notices.
+struct GaugeBar: View {
+    let level: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.white.opacity(0.18))
+                Capsule().fill(.white).frame(width: max(geo.size.width * level, 4))
+                    .animation(Motion.content, value: level)
+            }
+        }
+        .frame(height: 5)
+        .accessibilityValue(Text(level, format: .percent.precision(.fractionLength(0))))
     }
 }
 

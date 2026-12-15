@@ -4,13 +4,15 @@ import SwiftUI
 
 struct SettingsView: View {
     let store: SettingsStore
+    let modules: [ModuleDescriptor]
 
     var body: some View {
         TabView {
             generalTab.tabItem { Label("General", systemImage: "gearshape") }
             islandTab.tabItem { Label("Island", systemImage: "capsule.tophalf.filled") }
+            modulesTab.tabItem { Label("Modules", systemImage: "square.grid.2x2") }
         }
-        .frame(width: 460, height: 300)
+        .frame(width: 500, height: 380)
     }
 
     private func binding<T>(_ keyPath: WritableKeyPath<PillarSettings, T>) -> Binding<T> {
@@ -28,6 +30,25 @@ struct SettingsView: View {
                 }
             }
             Button("Reset all settings", role: .destructive) { store.reset() }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var modulesTab: some View {
+        Form {
+            ForEach(modules) { module in
+                Toggle(isOn: Binding(
+                    get: { store.settings.moduleOverrides[module.id] ?? module.defaultEnabled },
+                    set: { value in store.update { $0.moduleOverrides[module.id] = value } })
+                ) {
+                    Label {
+                        VStack(alignment: .leading) {
+                            Text(module.name)
+                            Text(module.summary).font(.caption).foregroundStyle(.secondary)
+                        }
+                    } icon: { Image(systemName: module.systemImage) }
+                }
+            }
         }
         .formStyle(.grouped)
     }

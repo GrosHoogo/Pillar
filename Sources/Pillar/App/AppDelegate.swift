@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var viewModel: IslandViewModel!
     private var windowController: IslandWindowController?
     private var menuBar: MenuBarController?
+    private(set) var registry: ModuleRegistry!
     private var settingsWindow: NSWindow?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -21,12 +22,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         viewModel = IslandViewModel(activities: activities, settingsStore: settings)
         windowController = IslandWindowController(viewModel: viewModel)
-        settings.onChange = { [weak self] _ in
-            self?.viewModel.settingsChanged()
-            self?.windowController?.screenParametersChanged()
+        registry = ModuleRegistry(context: ModuleContext(
+            activities: activities,
+            presentNotice: { [weak self] in self?.viewModel.presentNotice($0) }))
+        registerModules()
+        registry.apply(overrides: settings.settings.moduleOverrides)
+        settings.onChange = { [weak self] new in
+            guard let self else { return }
+            self.viewModel.settingsChanged()
+            self.windowController?.screenParametersChanged()
+            self.registry.apply(overrides: new.moduleOverrides)
         }
         menuBar = MenuBarController(delegate: self)
         log.info("Pillar launched")
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        registry.stopAll()
+        windowController?.tearDown()
+    }
+
+    /// Single place where feature modules are registered.
+    private func registerModules() {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
@@ -38,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 styleMask: [.titled, .closable],
                 backing: .buffered, defer: false)
             window.title = "Pillar Settings"
-            window.contentView = NSHostingView(rootView: SettingsView(store: settings))
+            window.contentView = NSHostingView(rootView: SettingsView(store: settings, modules: registry.modules.map(\.descriptor)))
             window.isReleasedWhenClosed = false
             window.center()
             settingsWindow = window
