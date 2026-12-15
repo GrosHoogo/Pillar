@@ -11,6 +11,11 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <!-- File properties shown in Explorer; release builds override Version from the git tag. -->
+    <Version>0.1.0</Version>
+    <Product>Pillar</Product>
+    <Description>Pillar - Everything, in one little space.</Description>
+    <Copyright>MIT License</Copyright>
   </PropertyGroup>
   <ItemGroup>
     <!-- WPF and WinForms are both referenced (the tray icon is WinForms); keep their type names out of global usings. -->
