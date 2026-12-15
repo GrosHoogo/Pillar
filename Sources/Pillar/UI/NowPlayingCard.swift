@@ -85,8 +85,7 @@ struct NowPlayingCard: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         .shadow(color: .black.opacity(size == nil ? 0.35 : 0), radius: 12, y: 6)
-        .scaleEffect(track.isPlaying ? 1 : 0.94)
-        .animation(Motion.content, value: track.isPlaying)
+        .playbackLook(isPlaying: track.isPlaying, pausedScale: size == nil ? 0.82 : 0.9)
         .gesture(DragGesture(minimumDistance: 20).onEnded { value in
             if value.translation.width < -40 { store.send(.next) }
             else if value.translation.width > 40 { store.send(.previous) }
@@ -106,7 +105,13 @@ struct NowPlayingCard: View {
     }
 
     private func button(_ symbol: String, _ label: String, size: CGFloat = 15, action: @escaping () -> Void) -> some View {
-        Button { ensureControl(action) } label: { Image(systemName: symbol).font(.system(size: size)) }
+        Button { ensureControl(action) } label: {
+            if symbol == "pause.fill" || symbol == "play.fill" {
+                PlayPauseGlyph(isPlaying: symbol == "pause.fill", size: size)
+            } else {
+                Image(systemName: symbol).font(.system(size: size))
+            }
+        }
             .buttonStyle(.plain)
             .accessibilityLabel(label)
     }

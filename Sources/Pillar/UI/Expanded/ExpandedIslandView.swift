@@ -192,6 +192,8 @@ struct LyricsPanel: View {
         }
         .padding(.horizontal, 24).padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .opacity(track.isPlaying ? 1 : 0.55)
+        .animation(Motion.content, value: track.isPlaying)
         .glassCard(cornerRadius: 20)
         .foregroundStyle(.white)
     }

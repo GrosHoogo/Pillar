@@ -83,6 +83,7 @@ struct ArtworkThumb: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
+        .playbackLook(isPlaying: store.track?.isPlaying ?? true, pausedScale: size > 30 ? 0.86 : 0.8)
     }
 }
 
@@ -107,13 +108,15 @@ struct MediaBannerView: View {
                         Image(systemName: "waveform")
                             .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.75))
                             .symbolEffect(.variableColor.iterative, isActive: track.isPlaying)
+                            .opacity(track.isPlaying ? 1 : 0.35)
+                            .animation(Motion.content, value: track.isPlaying)
                             .padding(.top, 6)
                     }
                     progress(track)
                     ZStack {
                         HStack(spacing: 30) {
                             control("backward.fill", "Previous", .previous, size: 20)
-                            control(track.isPlaying ? "pause.fill" : "play.fill", track.isPlaying ? "Pause" : "Play", .playPause, size: 28)
+                            playPause(track)
                             control("forward.fill", "Next", .next, size: 20)
                         }
                         HStack {
@@ -161,6 +164,14 @@ struct MediaBannerView: View {
     }
 
     private func format(_ t: TimeInterval) -> String { String(format: "%d:%02d", Int(t) / 60, Int(t) % 60) }
+
+    private func playPause(_ track: NowPlayingTrack) -> some View {
+        Button { store.send(.playPause) } label: {
+            PlayPauseGlyph(isPlaying: track.isPlaying, size: 28).frame(width: 44, height: 34).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(track.isPlaying ? "Pause" : "Play"))
+    }
 
     private func control(_ symbol: String, _ label: String, _ command: PlayerCommand, size: CGFloat) -> some View {
         Button { store.send(command) } label: {

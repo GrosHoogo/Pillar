@@ -185,7 +185,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if args.contains("--fake-track") {
                 // Clearly fake sample track for layout checks (debug aid only).
                 viewModel.nowPlaying.update(track: NowPlayingTrack(source: .spotify, title: "Move Your Feet", artist: "Junior Senior",
-                                                                   duration: 181, state: .playing, position: 34))
+                                                                   duration: 181, state: args.contains("--paused") ? .paused : .playing, position: 34))
             }
             if let step = flag("--onboarding").flatMap(Int.init) { viewModel.startOnboarding(); viewModel.onboardingStep = step }
             viewModel.expandIfNeeded()
