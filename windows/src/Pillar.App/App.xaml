@@ -14,6 +14,9 @@
         <BooleanToVisibilityConverter x:Key="B2V"/>
         <views:InverseBoolToVisibility x:Key="NotB2V"/>
         <views:NotNullToVisibility x:Key="NotNullV"/>
+        <views:RingDashConverter x:Key="RingDash"/>
+        <views:LevelBrushConverter x:Key="LevelBrush"/>
+        <views:DotOpacityConverter x:Key="DotOpacity"/>
 
         <Style TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
@@ -142,6 +145,12 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <!-- Segmented value button used for cycling options -->
+        <Style x:Key="ValueChip" TargetType="Button" BasedOn="{StaticResource Chip}">
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="MinWidth" Value="92"/>
         </Style>
 
         <!-- Flat list row button -->

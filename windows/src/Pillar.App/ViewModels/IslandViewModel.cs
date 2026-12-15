@@ -8,6 +8,8 @@ using Pillar.App.Services;
 using Pillar.Core.Activities;
 using Pillar.Core.Clipboard;
 using Pillar.Core.Island;
+using Pillar.Core.Battery;
+using Pillar.Core.Downloads;
 using Pillar.Core.NowPlaying;
 using Pillar.Core.Persistence;
 using Pillar.Core.Settings;
@@ -31,7 +33,7 @@ public sealed record ClipboardRow(ClipboardItem Item, string Glyph, string Previ
 }
 
 /// <summary>Everything the island shows. Lives on the UI thread; background services marshal into it.</summary>
-public sealed class IslandViewModel : ObservableObject, IDisposable
+public sealed partial class IslandViewModel : ObservableObject, IDisposable
 {
     private static readonly Dictionary<IslandTheme, (string Top, string Bottom, string Accent)> Palettes = new()
     {
@@ -60,6 +62,9 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
     private bool _wasPlaying;
     private IslandTab _tab = IslandTab.Home;
     private PillarSettings _settings;
+    private readonly BatteryService _battery = new();
+    private readonly DownloadsWatcher _downloads = new();
+    private bool _nowPlayingOn = true;
 
     public IslandViewModel()
     {
@@ -72,6 +77,20 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
         NowPlaying = new NowPlayingService();
 
         Themes = Enum.GetValues<IslandTheme>().Select(t => new ThemeOption(t, t.ToString(), Brush(Palettes[t].Accent))).ToList();
+        Loc.Instance.Apply(_settings.Language);
+        Weather = new WeatherViewModel(() => _settings.Fahrenheit) { SetEnabled = on => ApplySettings(x => x with { WeatherEnabled = on }) };
+        Calendar = new CalendarViewModel();
+        Claude = new ClaudeViewModel(() => _settings.ClaudeLiveLimits) { SetLiveEnabled = on => ApplySettings(x => x with { ClaudeLiveLimits = on }) };
+        Modules = new ObservableCollection<ModuleRow>
+        {
+            new("nowplaying", "\uE8D6", "mNowPlaying", "mNowPlayingHint", this),
+            new("battery", "\uE83F", "mBattery", "mBatteryHint", this),
+            new("timers", "\uE916", "mTimers", "mTimersHint", this),
+            new("downloads", "\uE896", "mDownloads", "mDownloadsHint", this),
+            new("clipboard", "\uE77F", "mClipboard", "mClipboardHint", this),
+        };
+        _battery.Event += OnBatteryEvent;
+        _downloads.Event += OnDownloadEvent;
 
         Activities.Changed += OnActivitiesChanged;
         Activities.RegisterActionHandler("timer.", OnTimerAction);
@@ -91,6 +110,7 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
         ApplyTheme();
         RefreshClipboardRows();
         if (_settings.ClipboardHistory) _clipboardMonitor.Start();
+        ApplyModules();
     }
 
     // ------------------------------------------------------------------ core objects
@@ -101,18 +121,19 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
     public NowPlayingService NowPlaying { get; }
     public PillarSettings Settings => _settings;
     public IReadOnlyList<ThemeOption> Themes { get; }
+    public WeatherViewModel Weather { get; }
+    public CalendarViewModel Calendar { get; }
+    public ClaudeViewModel Claude { get; }
+    public ObservableCollection<ModuleRow> Modules { get; }
 
     /// <summary>Raised when the island should animate to a new mode.</summary>
     public event Action<IslandMode>? ModeChanged;
 
     public async Task StartAsync()
     {
-        await NowPlaying.StartAsync();
-        if (!_settings.OnboardingCompleted)
-        {
-            PostNotice("Welcome to Pillar", "Hover over the pill at the top of your screen to open it.", "", 10);
-            ApplySettings(s => s with { OnboardingCompleted = true });
-        }
+        if (_nowPlayingOn) await NowPlaying.StartAsync();
+        if (_settings.WeatherEnabled) _ = Weather.RefreshAsync();
+        if (!_settings.OnboardingCompleted) StartOnboarding();
     }
 
     // ------------------------------------------------------------------ mode / hover
@@ -132,6 +153,7 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
         Raise(nameof(Mode)); Raise(nameof(IsExpanded)); Raise(nameof(IsMediaMode));
         Raise(nameof(IsNoticeMode)); Raise(nameof(IsCompactLayer));
         UpdateTickers();
+        if (IsExpanded) OnDashboardShown();
         ModeChanged?.Invoke(Mode);
     }
 
@@ -157,6 +179,7 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
             if (!Set(ref _tab, value)) return;
             Raise(nameof(IsHomeTab)); Raise(nameof(IsMusicTab)); Raise(nameof(IsClipboardTab)); Raise(nameof(IsSettingsTab));
             UpdateTickers();
+            if (IsExpanded) OnDashboardShown();
         }
     }
     public bool IsHomeTab => Tab == IslandTab.Home;
@@ -207,7 +230,8 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
         Raise(nameof(Settings)); Raise(nameof(HoverToOpen)); Raise(nameof(LaunchAtLogin));
         Raise(nameof(ClipboardHistory)); Raise(nameof(ShowLyrics)); Raise(nameof(ScaleText)); Raise(nameof(CollapseDelayText));
         Raise(nameof(Scale)); Raise(nameof(HorizontalOffset)); Raise(nameof(LyricsHint));
-        if (Math.Abs(old.Scale - _settings.Scale) > 1e-6 || Math.Abs(old.HorizontalOffset - _settings.HorizontalOffset) > 1e-6)
+        OnSettingsChanged(old);
+        if (Math.Abs(old.Scale - _settings.Scale) > 1e-6 || Math.Abs(old.HorizontalOffset - _settings.HorizontalOffset) > 1e-6 || old.Style != _settings.Style)
             ModeChanged?.Invoke(Mode);
     }
 
@@ -222,7 +246,7 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
     public System.Windows.Input.ICommand DelayUp => new RelayCommand(() => ApplySettings(s => s with { CollapseDelay = Math.Round(Math.Min(s.CollapseDelay + 0.1, 2), 1) }));
     public System.Windows.Input.ICommand DelayDown => new RelayCommand(() => ApplySettings(s => s with { CollapseDelay = Math.Round(Math.Max(s.CollapseDelay - 0.1, 0.1), 1) }));
     public System.Windows.Input.ICommand SelectTheme => new RelayCommand(p => ApplySettings(s => s with { Theme = (IslandTheme)p! }));
-    public System.Windows.Input.ICommand ResetSettings => new RelayCommand(() => ApplySettings(_ => new PillarSettings { OnboardingCompleted = true }));
+    public System.Windows.Input.ICommand ResetSettings => new RelayCommand(() => ApplySettings(_ => new PillarSettings { OnboardingCompleted = true, ModuleOverrides = new() }));
 
     // ------------------------------------------------------------------ activities and notices
     public ObservableCollection<Activity> ActivityList { get; } = new();
@@ -262,9 +286,9 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
     public bool HasTimers => RunningTimers.Count > 0;
 
     public System.Windows.Input.ICommand StartTimer => new RelayCommand(p =>
-        Timers.StartCountdown($"{p} min timer", TimeSpan.FromMinutes(double.Parse((string)p!, System.Globalization.CultureInfo.InvariantCulture))));
+        Timers.StartCountdown($"{p} {Loc.T("minTimer")}", TimeSpan.FromMinutes(double.Parse((string)p!, System.Globalization.CultureInfo.InvariantCulture))));
     public System.Windows.Input.ICommand StartFocus => new RelayCommand(() =>
-        Timers.StartCountdown("Focus", new PomodoroPlan().Focus, TimerKind.PomodoroFocus));
+        Timers.StartCountdown(Loc.T("focusLabel"), new PomodoroPlan().Focus, TimerKind.PomodoroFocus));
     public System.Windows.Input.ICommand TogglePauseTimer => new RelayCommand(p =>
     {
         var row = (TimerRow)p!;
@@ -286,12 +310,12 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
             live.Add(id);
             Activities.Upsert(new Activity
             {
-                Id = id, Title = t.Label, Subtitle = t.IsPaused ? $"{text} · paused" : text, Glyph = "",
+                Id = id, Title = t.Label, Subtitle = t.IsPaused ? $"{text} · {Loc.T("paused")}" : text, Glyph = "",
                 Progress = t.Duration is { } d ? t.Elapsed(now).TotalSeconds / d.TotalSeconds : null,
                 Actions = new[]
                 {
-                    new ActivityAction(t.IsPaused ? "resume" : "pause", t.IsPaused ? "Resume" : "Pause"),
-                    new ActivityAction("stop", "Stop", IsDestructive: true),
+                    new ActivityAction(t.IsPaused ? "resume" : "pause", t.IsPaused ? Loc.T("resume") : Loc.T("pause")),
+                    new ActivityAction("stop", Loc.T("stop"), IsDestructive: true),
                 },
             });
         }
@@ -316,13 +340,13 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
     private void OnTimerFinished(PillarTimer t)
     {
         SystemSounds.Asterisk.Play();
-        PostNotice(t.Kind == TimerKind.PomodoroFocus ? "Focus session complete" : "Timer finished", t.Label, "", 8);
+        PostNotice(t.Kind == TimerKind.PomodoroFocus ? Loc.T("focusDone") : Loc.T("timerDone"), t.Label, "", 8);
         if (t.Kind != TimerKind.PomodoroFocus) return;
         var plan = new PomodoroPlan();
         var today = DateTimeOffset.Now.Date;
         var done = Timers.History.Count(h => h.Completed && h.Kind == TimerKind.PomodoroFocus && h.StartedAt.ToLocalTime().Date == today);
         var next = plan.NextBreak(done);
-        Timers.StartCountdown("Break", next.Duration, next.Kind);
+        Timers.StartCountdown(Loc.T("breakLabel"), next.Duration, next.Kind);
     }
 
     // ------------------------------------------------------------------ music
@@ -333,7 +357,7 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
     private IReadOnlyList<LyricSlot> _lyricSlots = Array.Empty<LyricSlot>();
 
     public bool HasTrack => _track is not null;
-    public string TrackTitle => _track?.Title ?? "Nothing playing";
+    public string TrackTitle => _track?.Title ?? Loc.T("nothingPlaying");
     public string TrackArtist => _track?.Artist ?? "";
     public bool IsPlaying => _track?.IsPlaying == true;
     public string PlayPauseGlyph => IsPlaying ? "" : "";
@@ -343,7 +367,7 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
     public string DurationText { get => _durationText; private set => Set(ref _durationText, value); }
     public IReadOnlyList<LyricSlot> LyricSlots { get => _lyricSlots; private set => Set(ref _lyricSlots, value); }
     public string LyricsStatus { get => _lyricsStatus; private set => Set(ref _lyricsStatus, value); }
-    public string LyricsHint => ShowLyrics ? LyricsStatus : "Show synced lyrics. This sends the artist, title, album and duration to lrclib.net.";
+    public string LyricsHint => ShowLyrics ? LyricsStatus : Loc.T("showLyricsHint");
 
     public System.Windows.Input.ICommand PlayPause => new RelayCommand(() => _ = NowPlaying.PlayPauseAsync());
     public System.Windows.Input.ICommand NextTrack => new RelayCommand(() => _ = NowPlaying.NextAsync());
@@ -357,6 +381,7 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
 
     private void OnTrack(TrackInfo? t)
     {
+        if (!_nowPlayingOn) t = null;
         var key = t is null ? "" : $"{t.Title}\u0001{t.Artist}";
         var changed = key != _trackKey;
         var started = t?.IsPlaying == true && !_wasPlaying;
@@ -389,7 +414,7 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
             Activities.Upsert(new Activity
             {
                 Id = "music.now", Title = t.Title, Subtitle = t.Artist, Glyph = "", Priority = ActivityPriority.Low,
-                Actions = new[] { new ActivityAction("previous", "Previous"), new ActivityAction("playpause", "Pause"), new ActivityAction("next", "Next") },
+                Actions = new[] { new ActivityAction("previous", Loc.T("cmdPrevious")), new ActivityAction("playpause", Loc.T("cmdPlayPause")), new ActivityAction("next", Loc.T("cmdNext")) },
             });
         else Activities.End("music.now");
     }
@@ -409,11 +434,11 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
         _lyricsCts?.Cancel();
         if (_track is not { } t) return;
         var cts = _lyricsCts = new CancellationTokenSource();
-        LyricsStatus = "Fetching lyrics…"; Raise(nameof(LyricsHint));
+        LyricsStatus = Loc.T("fetchingLyrics"); Raise(nameof(LyricsHint));
         var lines = await _lyricsService.FetchAsync(t.Artist, t.Title, t.Album, t.DurationSeconds, cts.Token);
         if (cts.IsCancellationRequested) return;
         _lyrics = lines ?? Array.Empty<LyricLine>();
-        LyricsStatus = lines is null ? "No synced lyrics found for this track." : "";
+        LyricsStatus = lines is null ? Loc.T("noLyrics") : "";
         Raise(nameof(LyricsHint));
         RefreshLyrics();
     }
@@ -462,7 +487,7 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
     public bool ClipboardEnabled => _settings.ClipboardHistory;
     private string _clipboardQuery = "";
     public string ClipboardQuery { get => _clipboardQuery; set { if (Set(ref _clipboardQuery, value)) RefreshClipboardRows(); } }
-    public string ClipboardCountText => $"{Clipboard.Items.Count} items";
+    public string ClipboardCountText => $"{Clipboard.Items.Count} {Loc.T("items")}";
     public System.Windows.Input.ICommand EnableClipboard => new RelayCommand(() => ClipboardHistory = true);
     public System.Windows.Input.ICommand CopyRow => new RelayCommand(p => _clipboardMonitor.CopyBack(((ClipboardRow)p!).Item));
     public System.Windows.Input.ICommand TogglePinRow => new RelayCommand(p => Clipboard.TogglePinned(((ClipboardRow)p!).Item.Id));
@@ -510,6 +535,7 @@ public sealed class IslandViewModel : ObservableObject, IDisposable
         {
             _stats.Sample();
             Raise(nameof(TimeText)); Raise(nameof(DateText)); Raise(nameof(Cpu)); Raise(nameof(Memory)); Raise(nameof(MemoryText));
+            Claude.Tick(); Calendar.Rebuild();
         }
         if (IsPlaying && (IsExpanded || IsMediaMode)) RefreshPosition();
     }

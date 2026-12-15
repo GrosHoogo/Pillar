@@ -41,8 +41,8 @@
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HasTrack, Converter={StaticResource NotB2V}}">
                     <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="36" Foreground="{StaticResource Text3}" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Nothing playing" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,10,0,2"/>
-                    <TextBlock Text="Start music in Spotify, Apple Music, or a browser." FontSize="12" Foreground="{StaticResource Text2}"
+                    <TextBlock Text="{Binding [nothingPlaying], Source={StaticResource Loc}}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,10,0,2"/>
+                    <TextBlock Text="{Binding [startMusic], Source={StaticResource Loc}}" FontSize="12" Foreground="{StaticResource Text2}"
                                TextWrapping="Wrap" TextAlignment="Center" MaxWidth="220"/>
                 </StackPanel>
             </Grid>
@@ -88,7 +88,7 @@
                     <TextBlock Text="&#xE8F1;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="{StaticResource Text3}" HorizontalAlignment="Center"/>
                     <TextBlock Text="{Binding LyricsHint}" FontSize="12" Foreground="{StaticResource Text2}" TextWrapping="Wrap" TextAlignment="Center"
                                MaxWidth="320" Margin="0,10,0,12"/>
-                    <Button Style="{StaticResource Chip}" Content="Show lyrics" Command="{Binding EnableLyrics}" HorizontalAlignment="Center" Margin="0"/>
+                    <Button Style="{StaticResource Chip}" Content="{Binding [showLyrics], Source={StaticResource Loc}}" Command="{Binding EnableLyrics}" HorizontalAlignment="Center" Margin="0"/>
                 </StackPanel>
             </Grid>
         </Border>

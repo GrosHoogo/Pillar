@@ -2,29 +2,50 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="clr-namespace:Pillar.App.Views">
-    <Grid Margin="16,12,16,16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-        <!-- Tab bar -->
-        <Border Style="{StaticResource Card}" Padding="3" CornerRadius="22" HorizontalAlignment="Left">
-            <StackPanel Orientation="Horizontal">
-                <RadioButton Style="{StaticResource TabButton}" Tag="&#xE80F;" Content="Home" GroupName="tabs"
-                             IsChecked="{Binding IsHomeTab, Mode=OneWay}" Command="{Binding SelectTab}" CommandParameter="Home"/>
-                <RadioButton Style="{StaticResource TabButton}" Tag="&#xE8D6;" Content="Music" GroupName="tabs"
-                             IsChecked="{Binding IsMusicTab, Mode=OneWay}" Command="{Binding SelectTab}" CommandParameter="Music"/>
-                <RadioButton Style="{StaticResource TabButton}" Tag="&#xE77F;" Content="Clipboard" GroupName="tabs"
-                             IsChecked="{Binding IsClipboardTab, Mode=OneWay}" Command="{Binding SelectTab}" CommandParameter="Clipboard"/>
-                <RadioButton Style="{StaticResource TabButton}" Tag="&#xE713;" Content="Settings" GroupName="tabs"
-                             IsChecked="{Binding IsSettingsTab, Mode=OneWay}" Command="{Binding SelectTab}" CommandParameter="Settings"/>
-            </StackPanel>
-        </Border>
-        <Grid Grid.Row="1" Margin="0,12,0,0">
-            <views:HomeView Visibility="{Binding IsHomeTab, Converter={StaticResource B2V}}"/>
-            <views:MusicView Visibility="{Binding IsMusicTab, Converter={StaticResource B2V}}"/>
-            <views:ClipboardView Visibility="{Binding IsClipboardTab, Converter={StaticResource B2V}}"/>
-            <views:SettingsView Visibility="{Binding IsSettingsTab, Converter={StaticResource B2V}}"/>
+    <Grid>
+        <!-- Dashboard -->
+        <Grid Margin="16,12,16,16" Visibility="{Binding DashboardVisible, Converter={StaticResource B2V}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <!-- Header: tabs + palette on the left, quick actions on the right (the middle stays clear for a notch-like gap) -->
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Border Style="{StaticResource Card}" Padding="3" CornerRadius="22">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource TabButton}" Tag="&#xE80F;" Content="{Binding [tabHome], Source={StaticResource Loc}}" GroupName="tabs"
+                                         IsChecked="{Binding IsHomeTab, Mode=OneWay}" Command="{Binding SelectTab}" CommandParameter="Home"/>
+                            <RadioButton Style="{StaticResource TabButton}" Tag="&#xE8D6;" Content="{Binding [tabMusic], Source={StaticResource Loc}}" GroupName="tabs"
+                                         IsChecked="{Binding IsMusicTab, Mode=OneWay}" Command="{Binding SelectTab}" CommandParameter="Music"/>
+                            <RadioButton Style="{StaticResource TabButton}" Tag="&#xE77F;" Content="{Binding [tabClipboard], Source={StaticResource Loc}}" GroupName="tabs"
+                                         IsChecked="{Binding IsClipboardTab, Mode=OneWay}" Command="{Binding SelectTab}" CommandParameter="Clipboard"/>
+                            <RadioButton Style="{StaticResource TabButton}" Tag="&#xE713;" Content="{Binding [tabSettings], Source={StaticResource Loc}}" GroupName="tabs"
+                                         IsChecked="{Binding IsSettingsTab, Mode=OneWay}" Command="{Binding SelectTab}" CommandParameter="Settings"/>
+                        </StackPanel>
+                    </Border>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE721;" Command="{Binding OpenPalette}" Margin="8,0,0,0" Width="34" Height="34"
+                            ToolTip="{Binding [palette], Source={StaticResource Loc}}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource IconButton}" Content="&#xE916;" Command="{Binding StartFocus}" Width="34" Height="34"
+                            ToolTip="{Binding [focusSession], Source={StaticResource Loc}}" Visibility="{Binding TimersOn, Converter={StaticResource B2V}}"/>
+                    <Button Style="{StaticResource IconButton}" Content="{Binding MicGlyph}" Command="{Binding ToggleMic}" Width="34" Height="34" Margin="4,0,0,0"
+                            ToolTip="{Binding [muteMic], Source={StaticResource Loc}}"/>
+                    <Button Style="{StaticResource IconButton}" Content="{Binding SoundGlyph}" Command="{Binding ToggleSound}" Width="34" Height="34" Margin="4,0,0,0"
+                            ToolTip="{Binding [muteSound], Source={StaticResource Loc}}"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE70D;" Command="{Binding CollapseNow}" Width="34" Height="34" Margin="4,0,0,0"
+                            ToolTip="{Binding [collapse], Source={StaticResource Loc}}"/>
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1" Margin="0,12,0,0">
+                <views:HomeView Visibility="{Binding IsHomeTab, Converter={StaticResource B2V}}"/>
+                <views:MusicView Visibility="{Binding IsMusicTab, Converter={StaticResource B2V}}"/>
+                <views:ClipboardView Visibility="{Binding IsClipboardTab, Converter={StaticResource B2V}}"/>
+                <views:SettingsView Visibility="{Binding IsSettingsTab, Converter={StaticResource B2V}}"/>
+            </Grid>
         </Grid>
+        <!-- Welcome tour -->
+        <views:OnboardingView Visibility="{Binding OnboardingActive, Converter={StaticResource B2V}}"/>
     </Grid>
 </UserControl>

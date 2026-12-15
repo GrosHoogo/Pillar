@@ -1,109 +1,22 @@
 <UserControl x:Class="Pillar.App.Views.HomeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cards="clr-namespace:Pillar.App.Views.Cards">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="12"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="12"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-
-        <!-- Clock + music mini card -->
-        <Grid Grid.Column="0">
-            <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-            <Border Style="{StaticResource Card}">
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{Binding TimeText}" FontSize="48" FontWeight="Light"/>
-                    <TextBlock Text="{Binding DateText}" FontSize="14" Foreground="{StaticResource Text2}" Margin="2,2,0,0"/>
-                </StackPanel>
-            </Border>
-            <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="12"
-                    Visibility="{Binding HasTrack, Converter={StaticResource B2V}}">
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <Border Width="44" Height="44" CornerRadius="10" Background="#22FFFFFF" ClipToBounds="True">
-                        <Image Source="{Binding Artwork}" Stretch="UniformToFill"/>
-                    </Border>
-                    <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding TrackTitle}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding TrackArtist}" FontSize="11.5" Foreground="{StaticResource Text2}" TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
-                    <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="{Binding PlayPauseGlyph}" Command="{Binding PlayPause}"/>
-                </Grid>
-            </Border>
+        <!-- Same three-column layout as the Mac dashboard: weather | calendar + timer | system + Claude -->
+        <cards:WeatherCard Grid.Column="0"/>
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="10"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <cards:CalendarCard/>
+            <cards:TimerCard Grid.Row="2"/>
         </Grid>
-
-        <!-- Timers -->
-        <Border Grid.Column="2" Style="{StaticResource Card}">
-            <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE916;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="{Binding AccentBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="Timer" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0"/>
-                </StackPanel>
-                <ItemsControl Grid.Row="1" ItemsSource="{Binding RunningTimers}" Margin="0,10,0,0"
-                              Visibility="{Binding HasTimers, Converter={StaticResource B2V}}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Remaining}" FontSize="22" FontWeight="Light"/>
-                                    <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{StaticResource Text2}" TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
-                                <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="32" Height="32" FontSize="13"
-                                        Command="{Binding DataContext.TogglePauseTimer, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                        CommandParameter="{Binding}">
-                                    <Button.Content>
-                                        <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE769;">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsPaused}" Value="True"><Setter Property="Text" Value="&#xE768;"/></DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </Button.Content>
-                                </Button>
-                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="32" Height="32" FontSize="13" Content="&#xE711;"
-                                        Command="{Binding DataContext.StopTimer, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                        CommandParameter="{Binding}"/>
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Grid.Row="1" Text="No timer running" FontSize="12" Foreground="{StaticResource Text3}" Margin="0,14,0,0"
-                           Visibility="{Binding HasTimers, Converter={StaticResource NotB2V}}"/>
-                <WrapPanel Grid.Row="2" Margin="0,8,0,0">
-                    <Button Style="{StaticResource Chip}" Content="5 min" Command="{Binding StartTimer}" CommandParameter="5"/>
-                    <Button Style="{StaticResource Chip}" Content="25 min" Command="{Binding StartTimer}" CommandParameter="25"/>
-                    <Button Style="{StaticResource Chip}" Content="Focus" Command="{Binding StartFocus}"/>
-                </WrapPanel>
-            </Grid>
-        </Border>
-
-        <!-- System -->
-        <Border Grid.Column="4" Style="{StaticResource Card}">
-            <StackPanel>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="{Binding AccentBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="System" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0"/>
-                </StackPanel>
-                <Grid Margin="0,18,0,0">
-                    <TextBlock Text="CPU" FontSize="12" Foreground="{StaticResource Text2}"/>
-                    <TextBlock Text="{Binding Cpu, StringFormat={}{0} %}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                </Grid>
-                <ProgressBar Style="{StaticResource ThinProgress}" Maximum="100" Value="{Binding Cpu, Mode=OneWay}" Foreground="{Binding AccentBrush}" Margin="0,6,0,0"/>
-                <Grid Margin="0,16,0,0">
-                    <TextBlock Text="Memory" FontSize="12" Foreground="{StaticResource Text2}"/>
-                    <TextBlock Text="{Binding Memory, StringFormat={}{0} %}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                </Grid>
-                <ProgressBar Style="{StaticResource ThinProgress}" Maximum="100" Value="{Binding Memory, Mode=OneWay}" Foreground="{Binding AccentBrush}" Margin="0,6,0,0"/>
-                <TextBlock Text="{Binding MemoryText}" FontSize="11" Foreground="{StaticResource Text3}" Margin="0,6,0,0"/>
-            </StackPanel>
-        </Border>
+        <Grid Grid.Column="4">
+            <Grid.RowDefinitions><RowDefinition Height="0.8*"/><RowDefinition Height="10"/><RowDefinition Height="1.2*"/></Grid.RowDefinitions>
+            <cards:SystemCard/>
+            <cards:ClaudeCard Grid.Row="2"/>
+        </Grid>
     </Grid>
 </UserControl>

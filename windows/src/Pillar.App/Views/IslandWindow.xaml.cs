@@ -4,6 +4,7 @@ using System.Windows.Interop;
 using Pillar.App.Native;
 using Pillar.App.ViewModels;
 using Pillar.Core.Island;
+using Pillar.Core.Settings;
 
 namespace Pillar.App.Views;
 
@@ -15,6 +16,9 @@ public partial class IslandWindow : Window
 {
     private readonly IslandViewModel _vm;
     private IntPtr _hwnd;
+    private SwipeRecognizer _swipe = new(GestureThresholds.For(GestureSensitivity.Medium));
+    private readonly System.Windows.Threading.DispatcherTimer _swipeIdle = new() { Interval = TimeSpan.FromMilliseconds(180) };
+    private GestureSensitivity _swipeSensitivity = GestureSensitivity.Medium;
 
     public IslandWindow(IslandViewModel vm)
     {
@@ -22,7 +26,9 @@ public partial class IslandWindow : Window
         DataContext = _vm = vm;
         MouseEnter += (_, _) => _vm.HoverEnter();
         MouseLeave += (_, _) => _vm.HoverLeave();
-        SizeChanged += (_, _) => Shell.CornerRadius = new CornerRadius(Math.Min(ActualHeight / 2, 30));
+        SizeChanged += (_, _) => UpdateCorners();
+        PreviewMouseWheel += (_, e) => OnScroll(0, -e.Delta);
+        _swipeIdle.Tick += (_, _) => { _swipeIdle.Stop(); _swipe.End(); };
         _vm.ModeChanged += mode => Dispatcher.BeginInvoke(() => Present(mode, animate: true));
         Deactivated += (_, _) => EndTextInput();
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += (_, _) => Dispatcher.BeginInvoke(() => Present(_vm.Mode, animate: false));
@@ -33,7 +39,41 @@ public partial class IslandWindow : Window
         base.OnSourceInitialized(e);
         _hwnd = new WindowInteropHelper(this).Handle;
         Win32.MakeToolWindow(_hwnd, activatable: false);
+        HwndSource.FromHwnd(_hwnd)?.AddHook(WndProc);
         Present(_vm.Mode, animate: false);
+    }
+
+    /// <summary>Horizontal two-finger scrolling arrives as WM_MOUSEHWHEEL, which WPF does not surface.</summary>
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == Win32Extras.WM_MOUSEHWHEEL) OnScroll((short)((wParam.ToInt64() >> 16) & 0xFFFF), 0);
+        return IntPtr.Zero;
+    }
+
+    /// <summary>
+    /// Feeds scroll deltas to the swipe recognizer. Positive x means fingers moved right; positive y means down.
+    /// Gestures never mark the event handled, so lists inside the island keep scrolling. "Reverse swipes" flips the result
+    /// for touchpads set the other way.
+    /// </summary>
+    private void OnScroll(double dx, double dy)
+    {
+        var s = _vm.Settings;
+        if (!s.SwipeBetweenTabs && !s.SwipeToOpen && !_vm.IsMediaMode) return;
+        if (_swipeSensitivity != s.GestureSensitivity)
+        {
+            _swipeSensitivity = s.GestureSensitivity;
+            _swipe = new SwipeRecognizer(GestureThresholds.For(_swipeSensitivity));
+        }
+        if (!_swipeIdle.IsEnabled) _swipe.Begin();
+        _swipeIdle.Stop(); _swipeIdle.Start();
+        if (_swipe.Add(dx, dy, Environment.TickCount64 / 1000.0) is { } direction) _vm.HandleSwipe(direction);
+    }
+
+    private void UpdateCorners()
+    {
+        var radius = Math.Min(ActualHeight / 2, 30);
+        // Flat style sits flush with the top edge, so only the bottom corners are rounded.
+        Shell.CornerRadius = _vm.IsFlat ? new CornerRadius(0, 0, radius, radius) : new CornerRadius(radius);
     }
 
     /// <summary>Called when the search box is clicked: allow focus for the duration of the typing.</summary>
@@ -49,8 +89,9 @@ public partial class IslandWindow : Window
     {
         var size = IslandGeometry.SizeFor(mode, _vm.Scale);
         var monitor = new Pillar.Core.Island.Rect(0, 0, SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight);
-        var frame = IslandGeometry.Frame(size, monitor, _vm.HorizontalOffset);
+        var frame = IslandGeometry.Frame(size, monitor, _vm.HorizontalOffset, _vm.TopGap);
         Top = frame.Y;
+        UpdateCorners();
 
         var reduceMotion = !SystemParameters.ClientAreaAnimation;
         if (!animate || reduceMotion)
