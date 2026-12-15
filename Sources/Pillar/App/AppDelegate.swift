@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let timers = TimerModule()
     private let clipboard = ClipboardModule()
     private let commands = CommandsProvider()
+    private let usageLoader = ClaudeUsageLoader()
     private var settingsWindow: NSWindow?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -68,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 styleMask: [.titled, .closable],
                 backing: .buffered, defer: false)
             window.title = "Pillar Settings"
-            window.contentView = NSHostingView(rootView: SettingsView(store: settings, modules: registry.modules.map(\.descriptor)))
+            window.contentView = NSHostingView(rootView: SettingsView(store: settings, modules: registry.modules.map(\.descriptor), usage: usageLoader))
             window.isReleasedWhenClosed = false
             window.center()
             settingsWindow = window

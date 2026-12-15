@@ -5,12 +5,14 @@ import SwiftUI
 struct SettingsView: View {
     let store: SettingsStore
     let modules: [ModuleDescriptor]
+    let usage: ClaudeUsageLoader
 
     var body: some View {
         TabView {
             generalTab.tabItem { Label("General", systemImage: "gearshape") }
             islandTab.tabItem { Label("Island", systemImage: "capsule.tophalf.filled") }
             modulesTab.tabItem { Label("Modules", systemImage: "square.grid.2x2") }
+            AIUsageView(loader: usage).tabItem { Label("AI Usage", systemImage: "chart.bar") }
         }
         .frame(width: 500, height: 380)
     }
