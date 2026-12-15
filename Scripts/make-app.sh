@@ -14,6 +14,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$SCRATCH/$CONFIG/Pillar" "$APP/Contents/MacOS/Pillar"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/AppIcon.icns Resources/MenuBarIcon.png "Resources/MenuBarIcon@2x.png" "$APP/Contents/Resources/"
 xattr -cr "$APP" 2>/dev/null || true
 codesign --force --sign "${PILLAR_SIGN_IDENTITY:--}" "$APP"
 echo "Built $APP"

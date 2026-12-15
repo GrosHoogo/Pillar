@@ -1,4 +1,9 @@
-# Pillar
+<p align="center">
+  <img src="Resources/Brand/logo.png" width="128" alt="Pillar logo">
+</p>
+
+<h1 align="center">Pillar</h1>
+<p align="center"><em>Everything, in one little space.</em></p>
 
 A native, privacy-first Dynamic Island experience for macOS, built with Swift, SwiftUI and AppKit.
 

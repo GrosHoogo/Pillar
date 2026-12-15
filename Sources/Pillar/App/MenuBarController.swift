@@ -16,10 +16,26 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     init(delegate: AppDelegate) {
         self.delegate = delegate
         super.init()
-        item.button?.image = NSImage(systemSymbolName: "capsule.tophalf.filled", accessibilityDescription: "Pillar")
+        item.button?.image = Self.glyph()
+        item.button?.toolTip = "Pillar — Everything, in one little space."
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
+    }
+
+    /// The Pillar "P" as a template image (adapts to light/dark menu bars); falls back to a symbol.
+    private static func glyph() -> NSImage? {
+        guard let url1 = Bundle.main.url(forResource: "MenuBarIcon", withExtension: "png"),
+              let url2 = Bundle.main.url(forResource: "MenuBarIcon@2x", withExtension: "png"),
+              let image = NSImage(contentsOf: url1), let retina = NSImage(contentsOf: url2),
+              let rep = retina.representations.first else {
+            return NSImage(systemSymbolName: "capsule.tophalf.filled", accessibilityDescription: "Pillar")
+        }
+        image.addRepresentation(rep)
+        image.size = NSSize(width: 15.5, height: 15)
+        image.isTemplate = true
+        image.accessibilityDescription = "Pillar"
+        return image
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {

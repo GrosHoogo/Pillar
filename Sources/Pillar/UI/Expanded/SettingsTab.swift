@@ -107,6 +107,9 @@ struct SettingsTab: View {
                 }
                 .buttonStyle(.plain)
                 .glassCard(cornerRadius: 14)
+                Text("Pillar — Everything, in one little space.")
+                    .font(.system(size: 11)).foregroundStyle(.white.opacity(0.35))
+                    .frame(maxWidth: .infinity).padding(.top, 2)
             }
             .padding(.horizontal, 6)
             .padding(.bottom, 4)
