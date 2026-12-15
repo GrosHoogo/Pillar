@@ -15,7 +15,7 @@ A native, privacy-first Dynamic Island experience for macOS, built with Swift, S
 - Xcode 16+ / Swift 6 toolchain
 
 ## What works today
-Battery & volume HUDs, Now Playing (Music/Spotify), timers & Pomodoro, command palette (⌃⌥K), opt-in clipboard history and download alerts, a local developer API, and Claude Code token usage. See [FEATURE_STATUS.md](FEATURE_STATUS.md) for the honest, per-feature status and [PRIVACY.md](PRIVACY.md) for what each feature reads.
+Battery HUD, Now Playing (Music/Spotify), timers & Pomodoro, command palette (⌃⌥K), opt-in clipboard history and download alerts, a local developer API, and Claude Code token usage. See [FEATURE_STATUS.md](FEATURE_STATUS.md) for the honest, per-feature status and [PRIVACY.md](PRIVACY.md) for what each feature reads.
 
 ## Build & run
 ```bash

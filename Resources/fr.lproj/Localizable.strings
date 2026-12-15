@@ -6,10 +6,8 @@
 "25m" = "25 min";
 "5m" = "5 min";
 "7 days" = "7 jours";
-"Accessibility permission needed" = "Permission Accessibilité requise";
 "Album artwork. Swipe to change track." = "Pochette. Balayez pour changer de morceau.";
 "All day" = "Toute la journée";
-"Allow Pillar in System Settings › Privacy & Security › Accessibility" = "Autorisez Pillar dans Réglages Système › Confidentialité et sécurité › Accessibilité";
 "Allow access in System Settings › Privacy & Security › Files and Folders" = "Autorisez l’accès dans Réglages Système › Confidentialité et sécurité › Fichiers et dossiers";
 "Allow calendar access" = "Autoriser l’accès au calendrier";
 "Allow control" = "Autoriser le contrôle";
@@ -17,7 +15,6 @@
 "Appearance" = "Apparence";
 "Apple Music and Spotify: track info, controls and progress. Controls need Automation permission." = "Apple Music et Spotify : infos du morceau, contrôles et progression. Les contrôles demandent la permission Automatisation.";
 "Application" = "Application";
-"Audio output" = "Sortie audio";
 "Automatic" = "Automatique";
 "Back" = "Retour";
 "Battery" = "Batterie";
@@ -27,7 +24,6 @@
 "Calendar access is off. Enable it in System Settings › Privacy & Security › Calendars." = "L’accès au calendrier est désactivé. Activez-le dans Réglages Système › Confidentialité et sécurité › Calendriers.";
 "Can't watch Downloads" = "Impossible de surveiller Téléchargements";
 "Charging" = "En charge";
-"Check the Accessibility permission" = "Vérifiez la permission Accessibilité";
 "Choose what Pillar does" = "Choisissez ce que fait Pillar";
 "Claude" = "Claude";
 "Clear" = "Effacer";
@@ -44,7 +40,6 @@
 "Copied" = "Copié";
 "Copy Developer API Token" = "Copier le jeton de l’API développeur";
 "Could not access the Keychain" = "Impossible d’accéder au Trousseau";
-"Could not intercept volume keys" = "Impossible d’intercepter les touches de volume";
 "Could not read the Claude Code log folder." = "Impossible de lire le dossier des journaux Claude Code.";
 "Countdowns, stopwatch and Pomodoro focus sessions shown as live activities." = "Comptes à rebours, chronomètre et sessions Pomodoro affichés comme activités en direct.";
 "Custom command" = "Commande personnalisée";
@@ -73,7 +68,6 @@
 "Get Started" = "Commencer";
 "Graphite" = "Graphite";
 "H:%@ L:%@" = "Max : %@  Min : %@";
-"Hides Apple's volume popup by handling the volume keys itself. Needs Accessibility permission; reads only volume keys. Off by default." = "Masque l’affichage du volume d’Apple en gérant lui-même les touches de volume. Demande la permission Accessibilité ; ne lit que les touches de volume. Désactivé par défaut.";
 "High" = "Élevée";
 "Home" = "Accueil";
 "Horizontal Offset" = "Décalage horizontal";
@@ -96,7 +90,6 @@
 "Music" = "Musique";
 "Mute microphone" = "Couper le micro";
 "Mute sound" = "Couper le son";
-"Muted" = "Son coupé";
 "Next" = "Suivant";
 "No Claude Code logs found at ~/.claude/projects." = "Aucun journal Claude Code trouvé dans ~/.claude/projects.";
 "No active 5 h window" = "Aucune fenêtre de 5 h active";
@@ -134,7 +127,6 @@
 "Quit Pillar" = "Quitter Pillar";
 "Regenerate Developer API Token" = "Régénérer le jeton de l’API développeur";
 "Remembers what you copy so you can search and re-copy it. Off by default; password managers are excluded." = "Mémorise ce que vous copiez pour le retrouver et le recopier. Désactivé par défaut ; les gestionnaires de mots de passe sont exclus.";
-"Replace System Volume HUD" = "Remplacer l’affichage du volume système";
 "Reset All Settings" = "Réinitialiser tous les réglages";
 "Resets in %@ (estimate)" = "Remise à zéro dans %@ (estimation)";
 "Resume" = "Reprendre";
@@ -149,7 +141,6 @@
 "Show synced lyrics for the current track. This sends the artist, title, album and duration to lrclib.net." = "Affiche les paroles synchronisées du morceau en cours. Cela envoie l’artiste, le titre, l’album et la durée à lrclib.net.";
 "Show the forecast for where you are. This uses your approximate location and sends it, rounded to about 1 km, to open-meteo.com." = "Affiche les prévisions là où vous êtes. Votre position approximative, arrondie à environ 1 km, est envoyée à open-meteo.com.";
 "Shows charging, low-battery and fully-charged alerts. Requires a Mac with a battery." = "Affiche les alertes de charge, de batterie faible et de charge complète. Nécessite un Mac avec batterie.";
-"Shows volume, mute and output-device changes." = "Affiche les changements de volume, de sourdine et de sortie audio.";
 "Shows when a download starts and finishes in your Downloads folder. macOS will ask for access to Downloads. Off by default." = "Indique quand un téléchargement commence et se termine dans votre dossier Téléchargements. macOS demandera l’accès à Téléchargements. Désactivé par défaut.";
 "Skip" = "Passer";
 "Smart action" = "Action intelligente";
@@ -186,9 +177,6 @@
 "Unpin" = "Désépingler";
 "Untitled" = "Sans titre";
 "Violet" = "Violet";
-"Volume" = "Volume";
-"Volume & Audio Output" = "Volume et sortie audio";
-"Volume keys handled by Pillar" = "Touches de volume gérées par Pillar";
 "Weather" = "Météo";
 "Welcome Tour…" = "Visite de bienvenue…";
 "Welcome to Pillar" = "Bienvenue dans Pillar";
@@ -211,7 +199,6 @@
 "Thunderstorm" = "Orage";
 "Cloudy" = "Nuageux";
 "Asks for Automation to control players" = "Demande Automatisation pour contrôler les lecteurs";
-"Asks for Accessibility" = "Demande Accessibilité";
 "Asks for access to Downloads" = "Demande l’accès à Téléchargements";
 "Uses a token stored in your Keychain" = "Utilise un jeton stocké dans votre Trousseau";
 "Move your pointer over the island to open the dashboard." = "Passez le pointeur sur l’île pour ouvrir le tableau de bord.";

@@ -43,14 +43,3 @@ final class BatteryEventDetectorTests: XCTestCase {
         XCTAssertEqual(d.ingest(snap(100, ac: true, full: true)), [])
     }
 }
-
-final class HUDLevelTrackerTests: XCTestCase {
-    func testBaselineThenChanges() {
-        var t = HUDLevelTracker()
-        XCTAssertFalse(t.update(level: 0.5, muted: false))
-        XCTAssertFalse(t.update(level: 0.501, muted: false))
-        XCTAssertTrue(t.update(level: 0.6, muted: false))
-        XCTAssertTrue(t.update(level: 0.6, muted: true))
-        XCTAssertFalse(t.update(level: 0.6, muted: true))
-    }
-}

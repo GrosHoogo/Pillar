@@ -2,7 +2,7 @@
 
 Legend: ✅ implemented & tested · 🟡 implemented, not fully verified · ⛔ blocked by API limits · 📋 planned
 
-Unit tests: 114 passing (logic in `PillarCore`). UI/visual behaviour has **not** been verified by automated UI tests.
+Unit tests: 113 passing (logic in `PillarCore`). UI/visual behaviour has **not** been verified by automated UI tests.
 
 ## Island engine
 | Feature | Status | Notes |
@@ -23,8 +23,7 @@ Unit tests: 114 passing (logic in `PillarCore`). UI/visual behaviour has **not**
 | Module | Status | Notes |
 |---|---|---|
 | Battery alerts (plug, low, critical, full) | 🟡 | Detector ✅ tested; IOKit wiring runs but not exercised with a real battery event. |
-| Volume / mute / output-device HUD | 🟡 | Core Audio listeners; not exercised live. macOS system HUD cannot be replaced (shown in addition). |
-| Replace Apple's volume popup (opt-in) | 🟡 | Event tap on volume/mute keys + Core Audio; needs Accessibility. Built, not yet verified by the maintainer. |
+| Volume HUD / replacing Apple's volume popup | — | Removed on request: Pillar leaves macOS's own volume HUD alone and no longer needs Accessibility for it. |
 | Brightness / keyboard backlight HUD | ⛔ | No public API for brightness-change events. |
 | Now Playing (Music, Spotify) | 🟡 | Parser/commands ✅ tested; live playback, controls and artwork unverified. Controls/artwork need Automation permission. |
 | Spotify artwork without permission (oEmbed), track-change banner, compact artwork + waveform | 🟡 | Network endpoints verified with real requests; visuals unverified. |

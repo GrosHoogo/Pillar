@@ -223,7 +223,6 @@ struct OnboardingView: View {
     /// What each module asks macOS for, shown before the user switches it on.
     static let permissionNote: [String: LocalizedStringKey] = [
         "nowplaying": "Asks for Automation to control players",
-        "volumekeys": "Asks for Accessibility",
         "downloads": "Asks for access to Downloads",
         "localapi": "Uses a token stored in your Keychain",
     ]

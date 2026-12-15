@@ -249,7 +249,6 @@ struct SettingsTab: View {
         switch id {
         case "nowplaying": .red
         case "battery": .green
-        case "volume", "volumekeys": .blue
         case "clipboard": .indigo
         case "timers": .orange
         case "downloads": .teal

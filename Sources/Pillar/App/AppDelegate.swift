@@ -73,10 +73,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Single place where feature modules are registered.
     private func registerModules() {
         registry.register(BatteryModule())
-        registry.register(VolumeModule())
-        let volumeKeys = VolumeKeysModule()
-        volumeKeys.isVolumeHUDActive = { [weak self] in self?.registry.running.contains("volume") == true }
-        registry.register(volumeKeys)
         registry.register(NowPlayingModule(store: nowPlaying))
         registry.register(timers)
         registry.register(clipboard)

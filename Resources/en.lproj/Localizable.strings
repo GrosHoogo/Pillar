@@ -6,10 +6,8 @@
 "25m" = "25m";
 "5m" = "5m";
 "7 days" = "7 days";
-"Accessibility permission needed" = "Accessibility permission needed";
 "Album artwork. Swipe to change track." = "Album artwork. Swipe to change track.";
 "All day" = "All day";
-"Allow Pillar in System Settings › Privacy & Security › Accessibility" = "Allow Pillar in System Settings › Privacy & Security › Accessibility";
 "Allow access in System Settings › Privacy & Security › Files and Folders" = "Allow access in System Settings › Privacy & Security › Files and Folders";
 "Allow calendar access" = "Allow calendar access";
 "Allow control" = "Allow control";
@@ -17,7 +15,6 @@
 "Appearance" = "Appearance";
 "Apple Music and Spotify: track info, controls and progress. Controls need Automation permission." = "Apple Music and Spotify: track info, controls and progress. Controls need Automation permission.";
 "Application" = "Application";
-"Audio output" = "Audio output";
 "Automatic" = "Automatic";
 "Back" = "Back";
 "Battery" = "Battery";
@@ -27,7 +24,6 @@
 "Calendar access is off. Enable it in System Settings › Privacy & Security › Calendars." = "Calendar access is off. Enable it in System Settings › Privacy & Security › Calendars.";
 "Can't watch Downloads" = "Can't watch Downloads";
 "Charging" = "Charging";
-"Check the Accessibility permission" = "Check the Accessibility permission";
 "Choose what Pillar does" = "Choose what Pillar does";
 "Claude" = "Claude";
 "Clear" = "Clear";
@@ -44,7 +40,6 @@
 "Copied" = "Copied";
 "Copy Developer API Token" = "Copy Developer API Token";
 "Could not access the Keychain" = "Could not access the Keychain";
-"Could not intercept volume keys" = "Could not intercept volume keys";
 "Could not read the Claude Code log folder." = "Could not read the Claude Code log folder.";
 "Countdowns, stopwatch and Pomodoro focus sessions shown as live activities." = "Countdowns, stopwatch and Pomodoro focus sessions shown as live activities.";
 "Custom command" = "Custom command";
@@ -73,7 +68,6 @@
 "Get Started" = "Get Started";
 "Graphite" = "Graphite";
 "H:%@ L:%@" = "H:%@ L:%@";
-"Hides Apple's volume popup by handling the volume keys itself. Needs Accessibility permission; reads only volume keys. Off by default." = "Hides Apple's volume popup by handling the volume keys itself. Needs Accessibility permission; reads only volume keys. Off by default.";
 "High" = "High";
 "Home" = "Home";
 "Horizontal Offset" = "Horizontal Offset";
@@ -96,7 +90,6 @@
 "Music" = "Music";
 "Mute microphone" = "Mute microphone";
 "Mute sound" = "Mute sound";
-"Muted" = "Muted";
 "Next" = "Next";
 "No Claude Code logs found at ~/.claude/projects." = "No Claude Code logs found at ~/.claude/projects.";
 "No active 5 h window" = "No active 5 h window";
@@ -134,7 +127,6 @@
 "Quit Pillar" = "Quit Pillar";
 "Regenerate Developer API Token" = "Regenerate Developer API Token";
 "Remembers what you copy so you can search and re-copy it. Off by default; password managers are excluded." = "Remembers what you copy so you can search and re-copy it. Off by default; password managers are excluded.";
-"Replace System Volume HUD" = "Replace System Volume HUD";
 "Reset All Settings" = "Reset All Settings";
 "Resets in %@ (estimate)" = "Resets in %@ (estimate)";
 "Resume" = "Resume";
@@ -149,7 +141,6 @@
 "Show synced lyrics for the current track. This sends the artist, title, album and duration to lrclib.net." = "Show synced lyrics for the current track. This sends the artist, title, album and duration to lrclib.net.";
 "Show the forecast for where you are. This uses your approximate location and sends it, rounded to about 1 km, to open-meteo.com." = "Show the forecast for where you are. This uses your approximate location and sends it, rounded to about 1 km, to open-meteo.com.";
 "Shows charging, low-battery and fully-charged alerts. Requires a Mac with a battery." = "Shows charging, low-battery and fully-charged alerts. Requires a Mac with a battery.";
-"Shows volume, mute and output-device changes." = "Shows volume, mute and output-device changes.";
 "Shows when a download starts and finishes in your Downloads folder. macOS will ask for access to Downloads. Off by default." = "Shows when a download starts and finishes in your Downloads folder. macOS will ask for access to Downloads. Off by default.";
 "Skip" = "Skip";
 "Smart action" = "Smart action";
@@ -186,9 +177,6 @@
 "Unpin" = "Unpin";
 "Untitled" = "Untitled";
 "Violet" = "Violet";
-"Volume" = "Volume";
-"Volume & Audio Output" = "Volume & Audio Output";
-"Volume keys handled by Pillar" = "Volume keys handled by Pillar";
 "Weather" = "Weather";
 "Welcome Tour…" = "Welcome Tour…";
 "Welcome to Pillar" = "Welcome to Pillar";
@@ -211,7 +199,6 @@
 "Thunderstorm" = "Thunderstorm";
 "Cloudy" = "Cloudy";
 "Asks for Automation to control players" = "Asks for Automation to control players";
-"Asks for Accessibility" = "Asks for Accessibility";
 "Asks for access to Downloads" = "Asks for access to Downloads";
 "Uses a token stored in your Keychain" = "Uses a token stored in your Keychain";
 "Move your pointer over the island to open the dashboard." = "Move your pointer over the island to open the dashboard.";
