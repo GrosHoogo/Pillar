@@ -17,7 +17,7 @@ public enum IslandGeometry {
         case .compact: raw = CGSize(width: base.width + 110, height: base.height)
         case .multiActivity: raw = CGSize(width: base.width + 170, height: base.height)
         case .notification: raw = CGSize(width: max(base.width + 180, 380), height: base.height + 56)
-        case .expanded: raw = CGSize(width: max(base.width + 540, 720), height: base.height + 250)
+        case .expanded: raw = CGSize(width: max(base.width + 540, 720), height: base.height + 290)
         }
         // The idle footprint on a physical notch must match the hardware exactly.
         if mode == .idle, notch != nil { return raw }
