@@ -45,7 +45,7 @@ struct SettingsView: View {
 
     private var generalTab: some View {
         Form {
-            Toggle("Expand when hovering the island", isOn: binding(\.hoverToExpand))
+            Toggle("Also expand when hovering (otherwise double-click)", isOn: binding(\.hoverToExpand))
             LabeledContent("Collapse delay") {
                 HStack {
                     Slider(value: binding(\.autoCollapseDelay), in: 0...3, step: 0.1)

@@ -42,7 +42,7 @@ struct IslandView: View {
         .frame(width: viewModel.contentSize.width, height: viewModel.contentSize.height, alignment: .top)
         .clipShape(IslandShape(bottomRadius: mode == .expanded ? 28 : 16))
         .contentShape(Rectangle())
-        .onTapGesture { viewModel.toggleExpanded() }
+        .onTapGesture(count: 2) { viewModel.toggleExpanded() }
         .animation(Motion.content, value: mode)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .preferredColorScheme(.dark)

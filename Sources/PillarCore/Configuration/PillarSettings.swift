@@ -11,7 +11,8 @@ public enum DisplayPreference: Codable, Hashable, Sendable {
 
 /// User preferences. Decoding is tolerant so older/newer files never crash the app.
 public struct PillarSettings: Codable, Equatable, Sendable {
-    public var hoverToExpand = true
+    /// Off by default: the big island opens on double-click so it never pops up by accident.
+    public var hoverToExpand = false
     /// Seconds the pointer must be away before the island collapses.
     public var autoCollapseDelay: Double = 0.6
     public var display: DisplayPreference = .automatic
