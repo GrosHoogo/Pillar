@@ -20,6 +20,7 @@ Unit tests: 88 passing (logic in `PillarCore`). UI/visual behaviour has **not** 
 |---|---|---|
 | Battery alerts (plug, low, critical, full) | 🟡 | Detector ✅ tested; IOKit wiring runs but not exercised with a real battery event. |
 | Volume / mute / output-device HUD | 🟡 | Core Audio listeners; not exercised live. macOS system HUD cannot be replaced (shown in addition). |
+| Replace Apple's volume popup (opt-in) | 🟡 | Event tap on volume/mute keys + Core Audio; needs Accessibility. Built, not yet verified by the maintainer. |
 | Brightness / keyboard backlight HUD | ⛔ | No public API for brightness-change events. |
 | Now Playing (Music, Spotify) | 🟡 | Parser/commands ✅ tested; live playback, controls and artwork unverified. Controls/artwork need Automation permission. |
 | System-wide Now Playing, favorites, shuffle/repeat UI, app volume | 📋 | System API is private; `setShuffle` command exists, no UI. |
