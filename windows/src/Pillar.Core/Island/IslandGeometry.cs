@@ -36,6 +36,6 @@ public static class IslandGeometry
     }
 
     /// <summary>Frame pinned to the top-center of a monitor (screen coordinates, origin top-left).</summary>
-    public static Rect Frame(Size size, Rect monitor, double horizontalOffset = 0) =>
-        new(monitor.MidX - size.Width / 2 + horizontalOffset, monitor.Y + TopGap, size.Width, size.Height);
+    public static Rect Frame(Size size, Rect monitor, double horizontalOffset = 0, double topGap = TopGap) =>
+        new(monitor.MidX - size.Width / 2 + horizontalOffset, monitor.Y + topGap, size.Width, size.Height);
 }

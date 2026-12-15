@@ -26,6 +26,8 @@ public sealed record PillarSettings
     public bool ClaudeLiveLimits { get; init; } = false;
     public bool SwipeBetweenTabs { get; init; } = true;
     public bool SwipeToOpen { get; init; } = false;
+    /// <summary>Flips the swipe direction for touchpads configured the other way.</summary>
+    public bool ReverseSwipes { get; init; } = false;
     public Island.GestureSensitivity GestureSensitivity { get; init; } = Island.GestureSensitivity.Medium;
     public bool LaunchAtLogin { get; init; } = false;
     public bool OnboardingCompleted { get; init; } = false;
